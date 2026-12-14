@@ -41,7 +41,7 @@ export function createEpisodeApiServer({ dataDirectory, storyEnv = process.env, 
       const url = new URL(request.url ?? "/", "http://localhost");
       const pathname = url.pathname.replace(/\/$/, "") || "/";
       if (pathname === "/api/health" && request.method === "GET") {
-        sendJson(response, 200, { ok: true, phase: 2 });
+        sendJson(response, 200, { ok: true, phase: 3 });
         return;
       }
       if (pathname === "/api/ai/status" && request.method === "GET") {

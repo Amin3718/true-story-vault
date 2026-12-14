@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import ShortPlayer from "./components/ShortPlayer";
 import EpisodePicker from "./components/EpisodePicker";
 import EpisodeStoryEditor from "./components/EpisodeStoryEditor";
+import EpisodeProductionStudio from "./components/EpisodeProductionStudio";
 import {
   createEpisode,
   downloadEpisodeProject,
@@ -325,7 +326,7 @@ function EmptyEpisodeWorkspace({
           <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
           <span>اپیزود مستقل · استودیوی داستان</span>
           <span className="text-amber-300/50">•</span>
-          <span dir="ltr">Phase 2</span>
+          <span dir="ltr">Phase 3</span>
         </div>
         <h1 className="text-3xl font-black tracking-tight text-white md:text-4xl">{draft.title}</h1>
         <p className="mx-auto max-w-2xl text-sm leading-7 text-slate-300">
@@ -357,7 +358,7 @@ function EmptyEpisodeWorkspace({
           </label>
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="rounded-xl bg-black/25 px-3 py-2.5 text-xs leading-6 text-slate-300 ring-1 ring-white/5">
-              <span className="font-bold text-amber-200">وضعیت محتوا:</span> {draft.script.text ? `${draft.scenes.length} صحنه و فیلمنامه ذخیره شده‌اند؛` : "فیلمنامه و صحنه‌ها هنوز تولید یا ذخیره نشده‌اند؛"} تصاویر، روایت صوتی، زیرنویس و موسیقی در فازهای بعدی هستند.
+              <span className="font-bold text-amber-200">وضعیت محتوا:</span> {draft.script.text ? `${draft.scenes.length} صحنه و فیلمنامه ذخیره شده‌اند؛` : "فیلمنامه و صحنه‌ها هنوز تولید یا ذخیره نشده‌اند؛"} تصویرسازی SVG و زیرنویس تخمینی در همین فاز ساخته می‌شوند؛ روایت صوتی باید بارگذاری شود و تصویر هوش مصنوعی تولید نمی‌شود.
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5 text-xs leading-6 text-slate-400 ring-1 ring-white/5">
               شناسه مستقل پروژه:
@@ -376,6 +377,7 @@ function EmptyEpisodeWorkspace({
         </form>
       </Card>
       <EpisodeStoryEditor episode={draft} onSave={onSave} />
+      <EpisodeProductionStudio episode={draft} onSave={onSave} />
     </div>
   );
 }

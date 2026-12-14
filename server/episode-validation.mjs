@@ -84,15 +84,82 @@ export function validateEpisodeProject(value) {
   if (!boundedString(value.visualStylePreference, 3, 240)) errors.push("visualStylePreference must contain 3–240 characters.");
   if (![value.createdAt, value.updatedAt].every((date) => typeof date === "string" && Number.isFinite(Date.parse(date)))) errors.push("Episode timestamps are invalid.");
   if (value.status !== "draft") errors.push("Episode status must be draft.");
-  if (!Array.isArray(value.assets) || value.assets.length !== 0) errors.push("Media assets are not accepted in Phase 2.");
-  if (value.narration !== null || value.subtitles !== null || value.music !== null) errors.push("Narration, subtitles, and music are not accepted in Phase 2.");
-  if (!value.timeline || value.timeline.duration !== 0 || !Array.isArray(value.timeline.sceneIds)) errors.push("Episode timeline must remain untimed until later phases.");
+  if (!Array.isArray(value.assets) || value.assets.length > 24) errors.push("Episode assets must be a list of at most 24 local audio metadata entries.");
+  const assetIds = new Set();
+  if (Array.isArray(value.assets)) value.assets.forEach((asset, index) => {
+    if (!asset || !EPISODE_ID_PATTERN.test(asset.id ?? "") || assetIds.has(asset.id)) errors.push(`assets[${index}].id must be a unique UUID.`);
+    else assetIds.add(asset.id);
+    if (!boundedString(asset.fileName, 1, 240) || !/^audio\/[a-z0-9.+-]+$/i.test(asset.mediaType ?? "")) errors.push(`assets[${index}] must describe an audio file.`);
+    if (!Number.isInteger(asset.sizeBytes) || asset.sizeBytes < 1 || asset.sizeBytes > 50 * 1024 * 1024) errors.push(`assets[${index}].sizeBytes exceeds the 50 MB local-upload limit.`);
+    if (!["narration", "music", "sfx"].includes(asset.kind)) errors.push(`assets[${index}].kind is unsupported.`);
+  });
+  if (value.narration !== null || value.subtitles !== null || value.music !== null) errors.push("Legacy media track references must remain null; Phase 3 tracks are described in production.");
+  if (!value.timeline || value.timeline.duration !== 0 || !Array.isArray(value.timeline.sceneIds)) errors.push("Episode master timeline IDs must remain stable; production timing belongs in production.sceneDurations.");
+  if (!Object.hasOwn(value, "production")) errors.push("Episode schema v3 requires the production field.");
+  const production = value.production;
+  if (production !== null && production !== undefined) {
+    if (!production || !Array.isArray(production.sceneDurations) || !Array.isArray(production.subtitleCues) || !Array.isArray(production.soundEffects)) {
+      errors.push("production must contain sceneDurations, subtitleCues, and soundEffects arrays.");
+    } else {
+      if (!Array.isArray(value.scenes) || production.sceneDurations.length !== value.scenes.length) errors.push("production.sceneDurations must match scene count.");
+      let totalSeconds = 0;
+      production.sceneDurations.forEach((duration, index) => {
+        if (!Number.isFinite(duration) || duration < 1 || duration > 30) errors.push(`production.sceneDurations[${index}] must be 1–30 seconds.`);
+        totalSeconds += Number(duration) || 0;
+      });
+      if (totalSeconds < 10 || totalSeconds > 180) errors.push("Production duration must be 10–180 seconds.");
+      let previousStart = -1;
+      let previousEnd = -1;
+      let previousSceneOrder = 0;
+      production.subtitleCues.forEach((cue, index) => {
+        if (!cue || typeof cue.text !== "string" || cue.text.trim().length < 1 || cue.text.length > 200) errors.push(`production.subtitleCues[${index}] needs short text.`);
+        if (!Number.isFinite(cue?.start) || !Number.isFinite(cue?.end) || cue.start < 0 || cue.end <= cue.start || cue.end > totalSeconds + 0.05 || cue.start < previousStart || cue.start < previousEnd - 0.03) errors.push(`production.subtitleCues[${index}] has invalid, overlapping, or out-of-order timing.`);
+        if (!Number.isInteger(cue?.sceneOrder) || cue.sceneOrder < 1 || cue.sceneOrder > (value.scenes?.length ?? 0) || cue.sceneOrder < previousSceneOrder) errors.push(`production.subtitleCues[${index}].sceneOrder is invalid or out of order.`);
+        if (Number.isInteger(cue?.sceneOrder) && cue.sceneOrder >= 1 && cue.sceneOrder <= production.sceneDurations.length) {
+          const sceneStart = production.sceneDurations.slice(0, cue.sceneOrder - 1).reduce((sum, value) => sum + (Number(value) || 0), 0);
+          const sceneEnd = sceneStart + (Number(production.sceneDurations[cue.sceneOrder - 1]) || 0);
+          if (Number.isFinite(cue.start) && Number.isFinite(cue.end) && (cue.start < sceneStart - 0.05 || cue.end > sceneEnd + 0.05)) errors.push(`production.subtitleCues[${index}] must fit within its scene's timing window.`);
+        }
+        if (cue?.words !== undefined) {
+          if (!Array.isArray(cue.words) || cue.words.length < 1 || cue.words.length > 20) errors.push(`production.subtitleCues[${index}].words must contain 1–20 timed words.`);
+          let wordEnd = cue?.start ?? 0;
+          for (const [wordIndex, word] of (Array.isArray(cue.words) ? cue.words : []).entries()) {
+            if (!word || typeof word.text !== "string" || !word.text.trim() || !Number.isFinite(word.start) || !Number.isFinite(word.end) || word.start < cue.start - 0.03 || word.end <= word.start || word.end > cue.end + 0.03 || word.start < wordEnd - 0.03) errors.push(`production.subtitleCues[${index}].words[${wordIndex}] has invalid audio timing.`);
+            wordEnd = word?.end ?? wordEnd;
+          }
+        }
+        previousStart = cue?.start ?? previousStart;
+        previousEnd = cue?.end ?? previousEnd;
+        previousSceneOrder = cue?.sceneOrder ?? previousSceneOrder;
+      });
+      if (production.narrationVoice !== undefined && !["am_michael", "en-US-AndrewNeural", "en-US-AndrewMultilingualNeural"].includes(production.narrationVoice)) errors.push("production.narrationVoice must be a supported narration voice id.");
+      if (production.narrationScript !== undefined && production.narrationScript !== null && (typeof production.narrationScript !== "string" || production.narrationScript.length > 1600)) errors.push("production.narrationScript is invalid.");
+      if (production.narrationVolume !== undefined && (!Number.isFinite(production.narrationVolume) || production.narrationVolume < 0 || production.narrationVolume > 2)) errors.push("production.narrationVolume must be 0–2.");
+      if (production.musicVolume !== undefined && (!Number.isFinite(production.musicVolume) || production.musicVolume < 0 || production.musicVolume > 2)) errors.push("production.musicVolume must be 0–2.");
+      if (production.narrationOffset !== undefined && (!Number.isFinite(production.narrationOffset) || production.narrationOffset < 0 || production.narrationOffset > 5)) errors.push("production.narrationOffset must be 0–5 seconds.");
+      const expectedKinds = [
+        [production.narrationAssetId, "narration"],
+        [production.musicAssetId, "music"],
+        ...production.soundEffects.map((effect) => [effect?.assetId, "sfx"]),
+      ];
+      expectedKinds.forEach(([assetId, kind]) => {
+        if (!assetId) return;
+        const asset = Array.isArray(value.assets) ? value.assets.find((item) => item.id === assetId) : null;
+        if (!assetIds.has(assetId)) errors.push(`production references missing local audio asset ${assetId}.`);
+        else if (asset?.kind !== kind) errors.push(`production audio reference ${assetId} must use kind ${kind}.`);
+      });
+      production.soundEffects.forEach((effect, index) => {
+        if (!Number.isFinite(effect?.at) || effect.at < 0 || effect.at >= totalSeconds || !Number.isFinite(effect?.gain) || effect.gain < 0 || effect.gain > 2) errors.push(`production.soundEffects[${index}] has invalid placement or gain.`);
+      });
+    }
+  }
   if (errors.length) return { valid: false, errors };
 
   if (Array.isArray(value.scenes) && value.scenes.length === 0) {
     if (!value.script || value.script.language !== "en" || value.script.text !== "" || value.script.targetDurationSeconds !== null) errors.push("An empty draft must have an empty English script and no duration target.");
     if (value.styleProfile !== null) errors.push("An empty draft cannot have a visual style profile.");
     if (value.timeline.sceneIds.length !== 0) errors.push("An empty draft cannot reference scenes.");
+    if (value.production !== null && value.production !== undefined) errors.push("An empty draft cannot contain production settings.");
   } else {
     const story = validateEpisodeStory(value);
     errors.push(...story.errors);

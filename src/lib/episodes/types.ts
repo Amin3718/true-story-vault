@@ -1,4 +1,4 @@
-export const EPISODE_SCHEMA_VERSION = 2 as const;
+export const EPISODE_SCHEMA_VERSION = 3 as const;
 export const DEFAULT_VISUAL_STYLE = "Cinematic painterly documentary illustration with textured brushwork and dramatic natural light";
 export const VISUAL_STYLE_SUGGESTIONS = [
   DEFAULT_VISUAL_STYLE,
@@ -10,10 +10,48 @@ export const VISUAL_STYLE_SUGGESTIONS = [
 
 export interface EpisodeAsset {
   id: string;
-  /** Storage filename is namespaced under the episode UUID. */
+  /** User-uploaded audio blob lives in this browser's IndexedDB; JSON stores metadata only. */
   fileName: string;
   mediaType: string;
   sizeBytes: number;
+  kind: "narration" | "music" | "sfx";
+}
+
+export interface EpisodeSubtitleWord {
+  text: string;
+  start: number;
+  end: number;
+}
+
+export interface EpisodeSubtitleCue {
+  start: number;
+  end: number;
+  text: string;
+  sceneOrder: number;
+  /** Optional word-level timing from the speech provider; phrase timestamps remain the export format. */
+  words?: EpisodeSubtitleWord[];
+}
+
+export interface EpisodeSoundEffectCue {
+  assetId: string;
+  at: number;
+  gain: number;
+}
+
+export interface EpisodeProduction {
+  sceneDurations: number[];
+  subtitleCues: EpisodeSubtitleCue[];
+  narrationAssetId: string | null;
+  musicAssetId: string | null;
+  soundEffects: EpisodeSoundEffectCue[];
+  /** Local Kokoro voice id (default am_michael). */
+  narrationVoice?: string;
+  /** Generated voice track is stale if this snapshot differs from script.text. */
+  narrationScript?: string | null;
+  narrationVolume?: number;
+  musicVolume?: number;
+  /** Extra lead-in before narration; subtitles shift with the audio. */
+  narrationOffset?: number;
 }
 
 export interface EpisodeStyleProfile {
@@ -108,6 +146,8 @@ export interface EpisodeProject {
     duration: number;
     sceneIds: string[];
   };
+  /** Local production settings and caption cues; uploaded audio bytes stay in browser IndexedDB. */
+  production: EpisodeProduction | null;
 }
 
 export interface EpisodeSummary {

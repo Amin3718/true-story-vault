@@ -60,7 +60,7 @@ test("two draft episodes persist independently across API restart and imports ca
   assert.deepEqual(first.assets, []);
   assert.deepEqual(first.script, { language: "en", text: "", targetDurationSeconds: null });
   assert.equal(first.styleProfile, null);
-  assert.equal(first.schemaVersion, 2);
+  assert.equal(first.schemaVersion, 3);
   assert.ok(first.visualStylePreference);
   assert.equal(first.narration, null);
   assert.equal(first.subtitles, null);

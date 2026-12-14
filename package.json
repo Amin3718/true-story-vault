@@ -12,6 +12,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@met4citizen/headtts": "1.4.0",
     "clsx": "2.1.1",
     "mp4-muxer": "^5.2.2",
     "react": "19.2.6",

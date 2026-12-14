@@ -112,6 +112,8 @@ export interface StudioMp4Options {
   previewCanvas?: HTMLCanvasElement | null;
   signal: AbortSignal;
   onProgress: (pct: number, currentTime: number, etaSec: number) => void;
+  /** Optional episode-specific local audio mix; Doss keeps its original mix by default. */
+  renderAudio?: (sampleRate: number) => Promise<AudioBuffer>;
 }
 
 export async function exportStudioMp4(opts: StudioMp4Options): Promise<Blob> {
@@ -120,14 +122,16 @@ export async function exportStudioMp4(opts: StudioMp4Options): Promise<Blob> {
     throw new Error("WebCodecs MP4 در این مرورگر در دسترس نیست.");
   }
 
-  const { story, audioSrc, images, includeMusic, renderOpts, previewCanvas, signal, onProgress } = opts;
+  const { story, audioSrc, images, includeMusic, renderOpts, previewCanvas, signal, onProgress, renderAudio } = opts;
   const totalFrames = Math.max(1, Math.round(story.total * FPS));
   const startedAt = performance.now();
 
   onProgress(0.02, 0, Math.ceil(story.total * 0.4));
 
   // 1) Offline-render complete stereo audio mix (Narration + Music + SFX)
-  const audioBuffer = await renderOfflineAudio(audioSrc, story, includeMusic, SAMPLE_RATE);
+  const audioBuffer = renderAudio
+    ? await renderAudio(SAMPLE_RATE)
+    : await renderOfflineAudio(audioSrc, story, includeMusic, SAMPLE_RATE);
   if (signal.aborted) throw new DOMException("Aborted", "AbortError");
   onProgress(0.08, 0, Math.ceil(story.total * 0.35));
 
