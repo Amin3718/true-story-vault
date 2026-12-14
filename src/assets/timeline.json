@@ -1,0 +1,1274 @@
+{
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+13%",
+  "duration": 58.237,
+  "wordCount": 154,
+  "sentences": [
+    {
+      "index": 0,
+      "text": "He walked into Okinawa's deadliest battle without a weapon, and saved seventy-five lives alone.",
+      "start": 0,
+      "end": 5.077
+    },
+    {
+      "index": 1,
+      "text": "Drafted in 1942, medic Desmond Doss vowed never to touch a gun, mocked by his platoon.",
+      "start": 5.42,
+      "end": 10.686
+    },
+    {
+      "index": 2,
+      "text": "May 1945. His unit scales a sheer four-hundred-foot cliff soldiers called Hacksaw Ridge.",
+      "start": 11.04,
+      "end": 16.438
+    },
+    {
+      "index": 3,
+      "text": "Fierce fire drives the battalion back down, leaving dozens of wounded men stranded in the smoke.",
+      "start": 16.836,
+      "end": 22.168
+    },
+    {
+      "index": 4,
+      "text": "Unarmed and alone that night, Doss crawls into the dark, whispering: 'Lord, help me get one more.'",
+      "start": 22.522,
+      "end": 28.717
+    },
+    {
+      "index": 5,
+      "text": "Tying a double bowline knot around a tree stump, he lowers wounded men down the cliff, one by one.",
+      "start": 29.06,
+      "end": 34.9
+    },
+    {
+      "index": 6,
+      "text": "For twelve hours under fire, he never stopped. By dawn, roughly seventy-five men were alive.",
+      "start": 35.299,
+      "end": 41.029
+    },
+    {
+      "index": 7,
+      "text": "Weeks later, grenade shrapnel tore his legs, yet he still gave up his stretcher for another man.",
+      "start": 41.383,
+      "end": 46.803
+    },
+    {
+      "index": 8,
+      "text": "President Truman awarded him the Medal of Honor, the first conscientious objector ever to receive it.",
+      "start": 47.179,
+      "end": 52.644
+    },
+    {
+      "index": 9,
+      "text": "Zero bullets fired. Seventy-five lives saved. Follow for more true stories.",
+      "start": 52.987,
+      "end": 57.887
+    }
+  ],
+  "chunks": [
+    {
+      "text": "He walked into",
+      "start": 0.088,
+      "end": 0.631,
+      "words": [
+        {
+          "text": "He",
+          "start": 0.088,
+          "end": 0.155
+        },
+        {
+          "text": "walked",
+          "start": 0.155,
+          "end": 0.454
+        },
+        {
+          "text": "into",
+          "start": 0.454,
+          "end": 0.631
+        }
+      ]
+    },
+    {
+      "text": "Okinawa's deadliest",
+      "start": 0.642,
+      "end": 1.847,
+      "words": [
+        {
+          "text": "Okinawa's",
+          "start": 0.642,
+          "end": 1.261
+        },
+        {
+          "text": "deadliest",
+          "start": 1.327,
+          "end": 1.847
+        }
+      ]
+    },
+    {
+      "text": "battle without",
+      "start": 1.858,
+      "end": 2.666,
+      "words": [
+        {
+          "text": "battle",
+          "start": 1.858,
+          "end": 2.223
+        },
+        {
+          "text": "without",
+          "start": 2.334,
+          "end": 2.666
+        }
+      ]
+    },
+    {
+      "text": "a weapon,",
+      "start": 2.666,
+      "end": 3.075,
+      "words": [
+        {
+          "text": "a",
+          "start": 2.666,
+          "end": 2.71
+        },
+        {
+          "text": "weapon,",
+          "start": 2.721,
+          "end": 3.075
+        }
+      ]
+    },
+    {
+      "text": "and saved seventy-five",
+      "start": 3.44,
+      "end": 4.491,
+      "words": [
+        {
+          "text": "and",
+          "start": 3.44,
+          "end": 3.54
+        },
+        {
+          "text": "saved",
+          "start": 3.54,
+          "end": 3.827
+        },
+        {
+          "text": "seventy-five",
+          "start": 3.827,
+          "end": 4.491
+        }
+      ]
+    },
+    {
+      "text": "lives alone.",
+      "start": 4.502,
+      "end": 5.077,
+      "words": [
+        {
+          "text": "lives",
+          "start": 4.502,
+          "end": 4.757
+        },
+        {
+          "text": "alone.",
+          "start": 4.757,
+          "end": 5.077
+        }
+      ]
+    },
+    {
+      "text": "Drafted in 1942,",
+      "start": 5.42,
+      "end": 6.726,
+      "words": [
+        {
+          "text": "Drafted",
+          "start": 5.42,
+          "end": 5.719
+        },
+        {
+          "text": "in",
+          "start": 5.719,
+          "end": 6.055
+        },
+        {
+          "text": "1942,",
+          "start": 6.055,
+          "end": 6.726
+        }
+      ]
+    },
+    {
+      "text": "medic Desmond Doss",
+      "start": 6.958,
+      "end": 7.965,
+      "words": [
+        {
+          "text": "medic",
+          "start": 6.958,
+          "end": 7.201
+        },
+        {
+          "text": "Desmond",
+          "start": 7.257,
+          "end": 7.666
+        },
+        {
+          "text": "Doss",
+          "start": 7.677,
+          "end": 7.965
+        }
+      ]
+    },
+    {
+      "text": "vowed never to",
+      "start": 7.965,
+      "end": 8.794,
+      "words": [
+        {
+          "text": "vowed",
+          "start": 7.965,
+          "end": 8.352
+        },
+        {
+          "text": "never",
+          "start": 8.507,
+          "end": 8.75
+        },
+        {
+          "text": "to",
+          "start": 8.75,
+          "end": 8.794
+        }
+      ]
+    },
+    {
+      "text": "touch a gun,",
+      "start": 8.794,
+      "end": 9.347,
+      "words": [
+        {
+          "text": "touch",
+          "start": 8.794,
+          "end": 9.015
+        },
+        {
+          "text": "a",
+          "start": 9.027,
+          "end": 9.071
+        },
+        {
+          "text": "gun,",
+          "start": 9.082,
+          "end": 9.347
+        }
+      ]
+    },
+    {
+      "text": "mocked by",
+      "start": 9.79,
+      "end": 10.155,
+      "words": [
+        {
+          "text": "mocked",
+          "start": 9.79,
+          "end": 10.044
+        },
+        {
+          "text": "by",
+          "start": 10.044,
+          "end": 10.155
+        }
+      ]
+    },
+    {
+      "text": "his platoon.",
+      "start": 10.155,
+      "end": 10.686,
+      "words": [
+        {
+          "text": "his",
+          "start": 10.155,
+          "end": 10.243
+        },
+        {
+          "text": "platoon.",
+          "start": 10.243,
+          "end": 10.686
+        }
+      ]
+    },
+    {
+      "text": "May 1945.",
+      "start": 11.04,
+      "end": 12.179,
+      "words": [
+        {
+          "text": "May",
+          "start": 11.04,
+          "end": 11.528
+        },
+        {
+          "text": "1945.",
+          "start": 11.528,
+          "end": 12.179
+        }
+      ]
+    },
+    {
+      "text": "His unit scales",
+      "start": 12.5,
+      "end": 13.219,
+      "words": [
+        {
+          "text": "His",
+          "start": 12.5,
+          "end": 12.6
+        },
+        {
+          "text": "unit",
+          "start": 12.6,
+          "end": 12.832
+        },
+        {
+          "text": "scales",
+          "start": 12.832,
+          "end": 13.219
+        }
+      ]
+    },
+    {
+      "text": "a sheer",
+      "start": 13.219,
+      "end": 13.662,
+      "words": [
+        {
+          "text": "a",
+          "start": 13.219,
+          "end": 13.252
+        },
+        {
+          "text": "sheer",
+          "start": 13.263,
+          "end": 13.662
+        }
+      ]
+    },
+    {
+      "text": "four-hundred-foot cliff",
+      "start": 13.85,
+      "end": 14.878,
+      "words": [
+        {
+          "text": "four-hundred-foot",
+          "start": 13.85,
+          "end": 14.635
+        },
+        {
+          "text": "cliff",
+          "start": 14.635,
+          "end": 14.878
+        }
+      ]
+    },
+    {
+      "text": "soldiers called",
+      "start": 14.878,
+      "end": 15.564,
+      "words": [
+        {
+          "text": "soldiers",
+          "start": 14.878,
+          "end": 15.343
+        },
+        {
+          "text": "called",
+          "start": 15.354,
+          "end": 15.564
+        }
+      ]
+    },
+    {
+      "text": "Hacksaw Ridge.",
+      "start": 15.575,
+      "end": 16.438,
+      "words": [
+        {
+          "text": "Hacksaw",
+          "start": 15.575,
+          "end": 15.996
+        },
+        {
+          "text": "Ridge.",
+          "start": 15.996,
+          "end": 16.438
+        }
+      ]
+    },
+    {
+      "text": "Fierce fire drives",
+      "start": 16.836,
+      "end": 17.821,
+      "words": [
+        {
+          "text": "Fierce",
+          "start": 16.836,
+          "end": 17.102
+        },
+        {
+          "text": "fire",
+          "start": 17.102,
+          "end": 17.4
+        },
+        {
+          "text": "drives",
+          "start": 17.412,
+          "end": 17.821
+        }
+      ]
+    },
+    {
+      "text": "the battalion",
+      "start": 17.821,
+      "end": 18.374,
+      "words": [
+        {
+          "text": "the",
+          "start": 17.821,
+          "end": 17.887
+        },
+        {
+          "text": "battalion",
+          "start": 17.887,
+          "end": 18.374
+        }
+      ]
+    },
+    {
+      "text": "back down,",
+      "start": 18.374,
+      "end": 18.949,
+      "words": [
+        {
+          "text": "back",
+          "start": 18.374,
+          "end": 18.628
+        },
+        {
+          "text": "down,",
+          "start": 18.628,
+          "end": 18.949
+        }
+      ]
+    },
+    {
+      "text": "leaving dozens of",
+      "start": 19.414,
+      "end": 20.277,
+      "words": [
+        {
+          "text": "leaving",
+          "start": 19.414,
+          "end": 19.69
+        },
+        {
+          "text": "dozens",
+          "start": 19.79,
+          "end": 20.177
+        },
+        {
+          "text": "of",
+          "start": 20.177,
+          "end": 20.277
+        }
+      ]
+    },
+    {
+      "text": "wounded men stranded",
+      "start": 20.277,
+      "end": 21.615,
+      "words": [
+        {
+          "text": "wounded",
+          "start": 20.277,
+          "end": 20.619
+        },
+        {
+          "text": "men",
+          "start": 20.631,
+          "end": 20.962
+        },
+        {
+          "text": "stranded",
+          "start": 21.139,
+          "end": 21.615
+        }
+      ]
+    },
+    {
+      "text": "in the smoke.",
+      "start": 21.615,
+      "end": 22.168,
+      "words": [
+        {
+          "text": "in",
+          "start": 21.615,
+          "end": 21.67
+        },
+        {
+          "text": "the",
+          "start": 21.67,
+          "end": 21.726
+        },
+        {
+          "text": "smoke.",
+          "start": 21.726,
+          "end": 22.168
+        }
+      ]
+    },
+    {
+      "text": "Unarmed and alone",
+      "start": 22.522,
+      "end": 23.573,
+      "words": [
+        {
+          "text": "Unarmed",
+          "start": 22.522,
+          "end": 23.042
+        },
+        {
+          "text": "and",
+          "start": 23.119,
+          "end": 23.219
+        },
+        {
+          "text": "alone",
+          "start": 23.23,
+          "end": 23.573
+        }
+      ]
+    },
+    {
+      "text": "that night,",
+      "start": 23.573,
+      "end": 24.038,
+      "words": [
+        {
+          "text": "that",
+          "start": 23.573,
+          "end": 23.739
+        },
+        {
+          "text": "night,",
+          "start": 23.75,
+          "end": 24.038
+        }
+      ]
+    },
+    {
+      "text": "Doss crawls into",
+      "start": 24.403,
+      "end": 25.221,
+      "words": [
+        {
+          "text": "Doss",
+          "start": 24.403,
+          "end": 24.668
+        },
+        {
+          "text": "crawls",
+          "start": 24.679,
+          "end": 25.122
+        },
+        {
+          "text": "into",
+          "start": 25.133,
+          "end": 25.221
+        }
+      ]
+    },
+    {
+      "text": "the dark,",
+      "start": 25.221,
+      "end": 25.675,
+      "words": [
+        {
+          "text": "the",
+          "start": 25.221,
+          "end": 25.299
+        },
+        {
+          "text": "dark,",
+          "start": 25.31,
+          "end": 25.675
+        }
+      ]
+    },
+    {
+      "text": "whispering:",
+      "start": 25.874,
+      "end": 26.438,
+      "words": [
+        {
+          "text": "whispering:",
+          "start": 25.874,
+          "end": 26.438
+        }
+      ]
+    },
+    {
+      "text": "'Lord,",
+      "start": 26.903,
+      "end": 27.257,
+      "words": [
+        {
+          "text": "'Lord,",
+          "start": 26.903,
+          "end": 27.257
+        }
+      ]
+    },
+    {
+      "text": "help me get",
+      "start": 27.655,
+      "end": 28.108,
+      "words": [
+        {
+          "text": "help",
+          "start": 27.655,
+          "end": 27.777
+        },
+        {
+          "text": "me",
+          "start": 27.777,
+          "end": 27.909
+        },
+        {
+          "text": "get",
+          "start": 27.92,
+          "end": 28.108
+        }
+      ]
+    },
+    {
+      "text": "one more.'",
+      "start": 28.119,
+      "end": 28.717,
+      "words": [
+        {
+          "text": "one",
+          "start": 28.119,
+          "end": 28.374
+        },
+        {
+          "text": "more.'",
+          "start": 28.374,
+          "end": 28.717
+        }
+      ]
+    },
+    {
+      "text": "Tying a double",
+      "start": 29.06,
+      "end": 30.022,
+      "words": [
+        {
+          "text": "Tying",
+          "start": 29.06,
+          "end": 29.458
+        },
+        {
+          "text": "a",
+          "start": 29.469,
+          "end": 29.602
+        },
+        {
+          "text": "double",
+          "start": 29.723,
+          "end": 30.022
+        }
+      ]
+    },
+    {
+      "text": "bowline knot around",
+      "start": 30.022,
+      "end": 31.04,
+      "words": [
+        {
+          "text": "bowline",
+          "start": 30.022,
+          "end": 30.431
+        },
+        {
+          "text": "knot",
+          "start": 30.686,
+          "end": 30.841
+        },
+        {
+          "text": "around",
+          "start": 30.841,
+          "end": 31.04
+        }
+      ]
+    },
+    {
+      "text": "a tree stump,",
+      "start": 31.04,
+      "end": 31.704,
+      "words": [
+        {
+          "text": "a",
+          "start": 31.04,
+          "end": 31.062
+        },
+        {
+          "text": "tree",
+          "start": 31.062,
+          "end": 31.35
+        },
+        {
+          "text": "stump,",
+          "start": 31.35,
+          "end": 31.704
+        }
+      ]
+    },
+    {
+      "text": "he lowers wounded",
+      "start": 32.091,
+      "end": 32.965,
+      "words": [
+        {
+          "text": "he",
+          "start": 32.091,
+          "end": 32.157
+        },
+        {
+          "text": "lowers",
+          "start": 32.157,
+          "end": 32.555
+        },
+        {
+          "text": "wounded",
+          "start": 32.555,
+          "end": 32.965
+        }
+      ]
+    },
+    {
+      "text": "men down",
+      "start": 32.965,
+      "end": 33.507,
+      "words": [
+        {
+          "text": "men",
+          "start": 32.965,
+          "end": 33.285
+        },
+        {
+          "text": "down",
+          "start": 33.285,
+          "end": 33.507
+        }
+      ]
+    },
+    {
+      "text": "the cliff,",
+      "start": 33.507,
+      "end": 34.06,
+      "words": [
+        {
+          "text": "the",
+          "start": 33.507,
+          "end": 33.562
+        },
+        {
+          "text": "cliff,",
+          "start": 33.573,
+          "end": 34.06
+        }
+      ]
+    },
+    {
+      "text": "one by one.",
+      "start": 34.281,
+      "end": 34.9,
+      "words": [
+        {
+          "text": "one",
+          "start": 34.281,
+          "end": 34.458
+        },
+        {
+          "text": "by",
+          "start": 34.458,
+          "end": 34.613
+        },
+        {
+          "text": "one.",
+          "start": 34.613,
+          "end": 34.9
+        }
+      ]
+    },
+    {
+      "text": "For twelve hours",
+      "start": 35.299,
+      "end": 36.062,
+      "words": [
+        {
+          "text": "For",
+          "start": 35.299,
+          "end": 35.376
+        },
+        {
+          "text": "twelve",
+          "start": 35.376,
+          "end": 35.686
+        },
+        {
+          "text": "hours",
+          "start": 35.697,
+          "end": 36.062
+        }
+      ]
+    },
+    {
+      "text": "under fire,",
+      "start": 36.062,
+      "end": 36.692,
+      "words": [
+        {
+          "text": "under",
+          "start": 36.062,
+          "end": 36.206
+        },
+        {
+          "text": "fire,",
+          "start": 36.206,
+          "end": 36.692
+        }
+      ]
+    },
+    {
+      "text": "he never stopped.",
+      "start": 37.035,
+      "end": 37.743,
+      "words": [
+        {
+          "text": "he",
+          "start": 37.035,
+          "end": 37.08
+        },
+        {
+          "text": "never",
+          "start": 37.08,
+          "end": 37.323
+        },
+        {
+          "text": "stopped.",
+          "start": 37.323,
+          "end": 37.743
+        }
+      ]
+    },
+    {
+      "text": "By dawn,",
+      "start": 38.108,
+      "end": 38.617,
+      "words": [
+        {
+          "text": "By",
+          "start": 38.108,
+          "end": 38.23
+        },
+        {
+          "text": "dawn,",
+          "start": 38.241,
+          "end": 38.617
+        }
+      ]
+    },
+    {
+      "text": "roughly seventy-five men",
+      "start": 39.027,
+      "end": 40.42,
+      "words": [
+        {
+          "text": "roughly",
+          "start": 39.027,
+          "end": 39.369
+        },
+        {
+          "text": "seventy-five",
+          "start": 39.469,
+          "end": 40.144
+        },
+        {
+          "text": "men",
+          "start": 40.144,
+          "end": 40.42
+        }
+      ]
+    },
+    {
+      "text": "were alive.",
+      "start": 40.42,
+      "end": 41.029,
+      "words": [
+        {
+          "text": "were",
+          "start": 40.42,
+          "end": 40.542
+        },
+        {
+          "text": "alive.",
+          "start": 40.542,
+          "end": 41.029
+        }
+      ]
+    },
+    {
+      "text": "Weeks later,",
+      "start": 41.383,
+      "end": 41.98,
+      "words": [
+        {
+          "text": "Weeks",
+          "start": 41.383,
+          "end": 41.604
+        },
+        {
+          "text": "later,",
+          "start": 41.615,
+          "end": 41.98
+        }
+      ]
+    },
+    {
+      "text": "grenade shrapnel tore",
+      "start": 42.201,
+      "end": 43.772,
+      "words": [
+        {
+          "text": "grenade",
+          "start": 42.201,
+          "end": 42.699
+        },
+        {
+          "text": "shrapnel",
+          "start": 42.71,
+          "end": 43.407
+        },
+        {
+          "text": "tore",
+          "start": 43.507,
+          "end": 43.772
+        }
+      ]
+    },
+    {
+      "text": "his legs,",
+      "start": 43.772,
+      "end": 44.38,
+      "words": [
+        {
+          "text": "his",
+          "start": 43.772,
+          "end": 43.894
+        },
+        {
+          "text": "legs,",
+          "start": 43.894,
+          "end": 44.38
+        }
+      ]
+    },
+    {
+      "text": "yet he still",
+      "start": 44.712,
+      "end": 45.199,
+      "words": [
+        {
+          "text": "yet",
+          "start": 44.712,
+          "end": 44.812
+        },
+        {
+          "text": "he",
+          "start": 44.812,
+          "end": 44.889
+        },
+        {
+          "text": "still",
+          "start": 44.9,
+          "end": 45.199
+        }
+      ]
+    },
+    {
+      "text": "gave up his",
+      "start": 45.199,
+      "end": 45.608,
+      "words": [
+        {
+          "text": "gave",
+          "start": 45.199,
+          "end": 45.42
+        },
+        {
+          "text": "up",
+          "start": 45.42,
+          "end": 45.509
+        },
+        {
+          "text": "his",
+          "start": 45.52,
+          "end": 45.608
+        }
+      ]
+    },
+    {
+      "text": "stretcher for",
+      "start": 45.619,
+      "end": 46.283,
+      "words": [
+        {
+          "text": "stretcher",
+          "start": 45.619,
+          "end": 46.117
+        },
+        {
+          "text": "for",
+          "start": 46.128,
+          "end": 46.283
+        }
+      ]
+    },
+    {
+      "text": "another man.",
+      "start": 46.283,
+      "end": 46.803,
+      "words": [
+        {
+          "text": "another",
+          "start": 46.283,
+          "end": 46.504
+        },
+        {
+          "text": "man.",
+          "start": 46.504,
+          "end": 46.803
+        }
+      ]
+    },
+    {
+      "text": "President Truman awarded",
+      "start": 47.179,
+      "end": 48.595,
+      "words": [
+        {
+          "text": "President",
+          "start": 47.179,
+          "end": 47.555
+        },
+        {
+          "text": "Truman",
+          "start": 47.555,
+          "end": 47.987
+        },
+        {
+          "text": "awarded",
+          "start": 48.097,
+          "end": 48.595
+        }
+      ]
+    },
+    {
+      "text": "him the Medal",
+      "start": 48.595,
+      "end": 49.392,
+      "words": [
+        {
+          "text": "him",
+          "start": 48.595,
+          "end": 48.85
+        },
+        {
+          "text": "the",
+          "start": 49.027,
+          "end": 49.093
+        },
+        {
+          "text": "Medal",
+          "start": 49.093,
+          "end": 49.392
+        }
+      ]
+    },
+    {
+      "text": "of Honor,",
+      "start": 49.392,
+      "end": 49.79,
+      "words": [
+        {
+          "text": "of",
+          "start": 49.392,
+          "end": 49.469
+        },
+        {
+          "text": "Honor,",
+          "start": 49.469,
+          "end": 49.79
+        }
+      ]
+    },
+    {
+      "text": "the first conscientious",
+      "start": 50.111,
+      "end": 51.04,
+      "words": [
+        {
+          "text": "the",
+          "start": 50.111,
+          "end": 50.188
+        },
+        {
+          "text": "first",
+          "start": 50.188,
+          "end": 50.487
+        },
+        {
+          "text": "conscientious",
+          "start": 50.487,
+          "end": 51.04
+        }
+      ]
+    },
+    {
+      "text": "objector ever to",
+      "start": 51.04,
+      "end": 52.08,
+      "words": [
+        {
+          "text": "objector",
+          "start": 51.04,
+          "end": 51.56
+        },
+        {
+          "text": "ever",
+          "start": 51.77,
+          "end": 51.98
+        },
+        {
+          "text": "to",
+          "start": 51.98,
+          "end": 52.08
+        }
+      ]
+    },
+    {
+      "text": "receive it.",
+      "start": 52.08,
+      "end": 52.644,
+      "words": [
+        {
+          "text": "receive",
+          "start": 52.08,
+          "end": 52.489
+        },
+        {
+          "text": "it.",
+          "start": 52.489,
+          "end": 52.644
+        }
+      ]
+    },
+    {
+      "text": "Zero bullets fired.",
+      "start": 52.987,
+      "end": 54.203,
+      "words": [
+        {
+          "text": "Zero",
+          "start": 52.987,
+          "end": 53.319
+        },
+        {
+          "text": "bullets",
+          "start": 53.418,
+          "end": 53.761
+        },
+        {
+          "text": "fired.",
+          "start": 53.761,
+          "end": 54.203
+        }
+      ]
+    },
+    {
+      "text": "Seventy-five lives saved.",
+      "start": 54.558,
+      "end": 56.018,
+      "words": [
+        {
+          "text": "Seventy-five",
+          "start": 54.558,
+          "end": 55.177
+        },
+        {
+          "text": "lives",
+          "start": 55.177,
+          "end": 55.553
+        },
+        {
+          "text": "saved.",
+          "start": 55.564,
+          "end": 56.018
+        }
+      ]
+    },
+    {
+      "text": "Follow for more",
+      "start": 56.416,
+      "end": 56.991,
+      "words": [
+        {
+          "text": "Follow",
+          "start": 56.416,
+          "end": 56.615
+        },
+        {
+          "text": "for",
+          "start": 56.615,
+          "end": 56.715
+        },
+        {
+          "text": "more",
+          "start": 56.726,
+          "end": 56.991
+        }
+      ]
+    },
+    {
+      "text": "true stories.",
+      "start": 57.002,
+      "end": 57.887,
+      "words": [
+        {
+          "text": "true",
+          "start": 57.002,
+          "end": 57.268
+        },
+        {
+          "text": "stories.",
+          "start": 57.279,
+          "end": 57.887
+        }
+      ]
+    }
+  ]
+}
