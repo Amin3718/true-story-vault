@@ -3,6 +3,7 @@ import { link, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/p
 import path from "node:path";
 import { DEFAULT_VISUAL_STYLE, DOSS_REFERENCE_ID, EPISODE_ID_PATTERN, EPISODE_SCHEMA_VERSION } from "./episode-store-constants.mjs";
 import { validateEpisodeProject } from "./episode-validation.mjs";
+import { computeSceneDurations, makeSubtitleCues } from "../src/lib/episodes/production-core.mjs";
 
 export { DOSS_REFERENCE_ID, EPISODE_ID_PATTERN, EPISODE_SCHEMA_VERSION };
 
@@ -24,6 +25,26 @@ export function migrateEpisodeProject(value) {
     script: { ...value.script, targetDurationSeconds: value.script?.targetDurationSeconds ?? null },
     styleProfile: value.styleProfile ?? null,
     production: value.production ?? null,
+  };
+}
+
+function withDefaultNarrationVoice(value) {
+  if (!Array.isArray(value?.scenes) || value.scenes.length < 10 || value.scenes.length > 15) return value;
+  const sceneDurations = value.production?.sceneDurations ?? computeSceneDurations(value.scenes, value.script?.targetDurationSeconds ?? 58);
+  return {
+    ...value,
+    production: {
+      sceneDurations,
+      subtitleCues: value.production?.subtitleCues ?? makeSubtitleCues(value.scenes, sceneDurations),
+      narrationAssetId: value.production?.narrationAssetId ?? null,
+      musicAssetId: value.production?.musicAssetId ?? null,
+      soundEffects: value.production?.soundEffects ?? [],
+      narrationVoice: value.production?.narrationVoice ?? "en-US-AndrewNeural",
+      narrationScript: value.production?.narrationScript ?? null,
+      narrationVolume: value.production?.narrationVolume ?? 0.96,
+      musicVolume: value.production?.musicVolume ?? 0.22,
+      narrationOffset: value.production?.narrationOffset ?? 0,
+    },
   };
 }
 
@@ -154,7 +175,7 @@ export class EpisodeFileStore {
   }
 
   async importEpisode(input) {
-    const normalized = migrateEpisodeProject(input);
+    const normalized = withDefaultNarrationVoice(migrateEpisodeProject(input));
     validateDraft(normalized);
     await this.ensureDirectory();
     const filePath = this.fileFor(normalized.id);

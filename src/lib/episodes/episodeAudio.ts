@@ -46,8 +46,8 @@ export async function renderEpisodeAudio(
     if (!loop && buffer.duration + at > totalSeconds) source.stop(totalSeconds);
   };
 
-  if (production.narrationAssetId) play(production.narrationAssetId, 0, 0.96);
-  if (production.musicAssetId) play(production.musicAssetId, 0, 0.22, true);
+  if (production.narrationAssetId) play(production.narrationAssetId, production.narrationOffset ?? 0, production.narrationVolume ?? 0.96);
+  if (production.musicAssetId) play(production.musicAssetId, 0, production.musicVolume ?? 0.22, true);
   for (const effect of production.soundEffects) play(effect.assetId, effect.at, effect.gain);
   return offline.startRendering();
 }

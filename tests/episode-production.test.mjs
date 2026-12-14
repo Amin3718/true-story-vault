@@ -51,8 +51,8 @@ function makeTunguskaProject() {
   return project;
 }
 
-async function startApi(dataDirectory) {
-  const server = createEpisodeApiServer({ dataDirectory });
+async function startApi(dataDirectory, options = {}) {
+  const server = createEpisodeApiServer({ dataDirectory, ...options });
   await new Promise((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
   return {
     server,
@@ -69,14 +69,15 @@ test("Mary Celeste JSON migrates and imports through the actual API without chan
   assert.equal(importResponse.status, 201);
   const created = (await importResponse.json()).episode;
   assert.equal(created.schemaVersion, 3);
-  assert.equal(created.production, null);
+  assert.equal(created.production.narrationVoice, "en-US-AndrewNeural");
+  assert.equal(created.production.narrationAssetId, null);
   assert.equal(created.scenes.length, 12);
   assert.equal(validateEpisodeProject(created).valid, true);
   const sceneDurations = computeSceneDurations(created.scenes, 58);
   const subtitleCues = makeSubtitleCues(created.scenes, sceneDurations);
   const updated = await fetch(`${api.url}/api/episodes/${created.id}`, {
     method: "PUT", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...created, production: { sceneDurations, subtitleCues, narrationAssetId: null, musicAssetId: null, soundEffects: [] } }),
+    body: JSON.stringify({ ...created, production: { ...created.production, sceneDurations, subtitleCues } }),
   });
   assert.equal(updated.status, 200);
   const readResponse = await fetch(`${api.url}/api/episodes/${created.id}`);
@@ -115,6 +116,7 @@ test("arbitrary 10-scene imported episode passes the same API and derives a time
   const imported = (await importedResponse.json()).episode;
   assert.equal(imported.scenes.length, 10);
   assert.equal(imported.production.sceneDurations.length, 10);
+  assert.equal(imported.production.narrationVoice, "en-US-AndrewNeural");
   const voiceAsset = { id: "83a1d69c-12f0-4c56-a833-6723ea8b3101", fileName: "narration.wav", mediaType: "audio/wav", sizeBytes: 1024, kind: "narration" };
   project.assets = [voiceAsset];
   project.production = { sceneDurations: durations, subtitleCues: cues, narrationAssetId: voiceAsset.id, musicAssetId: null, soundEffects: [] };
@@ -122,6 +124,50 @@ test("arbitrary 10-scene imported episode passes the same API and derives a time
   const badReference = structuredClone(project);
   badReference.production.narrationAssetId = "93a1d69c-12f0-4c56-a833-6723ea8b3101";
   assert.equal(validateEpisodeProject(badReference).valid, false);
+});
+
+test("Azure narration API stays disabled without credentials and never returns synthetic placeholder audio", async (t) => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "azure-disabled-"));
+  let synthesisCalls = 0;
+  const api = await startApi(directory, { speechEnv: {}, speechSynthesize: async () => { synthesisCalls++; throw new Error("must not run"); } });
+  t.after(async () => { await api.close().catch(() => {}); await rm(directory, { recursive: true, force: true }); });
+  const imported = await fetch(`${api.url}/api/episodes/import`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(maryCeleste) });
+  assert.equal(imported.status, 201);
+  const episode = (await imported.json()).episode;
+  const status = await fetch(`${api.url}/api/speech/status`);
+  assert.equal((await status.json()).configured, false);
+  const response = await fetch(`${api.url}/api/episodes/${episode.id}/narration`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ voiceName: "en-US-AndrewNeural" }) });
+  assert.equal(response.status, 503);
+  const failure = await response.json();
+  assert.equal(failure.code, "AZURE_SPEECH_NOT_CONFIGURED");
+  assert.equal("audioBase64" in failure, false);
+  assert.equal(synthesisCalls, 0);
+});
+
+test("Mary Celeste narration route returns an explicitly mocked WAV and cue payload", async (t) => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "azure-mocked-mary-"));
+  const expectedVoice = "en-US-AndrewNeural";
+  const speechEnv = { AZURE_SPEECH_ENABLED: "true", AZURE_SPEECH_KEY: "test-not-a-real-secret", AZURE_SPEECH_REGION: "test-region" };
+  const api = await startApi(directory, {
+    speechEnv,
+    speechVoices: async () => ({ voices: [expectedVoice], defaultVoice: expectedVoice, verified: true }),
+    speechSynthesize: async ({ text, voiceName, scenes }) => {
+      assert.equal(text, maryCeleste.script.text);
+      assert.equal(voiceName, expectedVoice);
+      assert.equal(scenes.length, 12);
+      return { audio: Buffer.from("RIFF\u0000\u0000\u0000\u0000WAVEfmt "), audioDuration: 58, voiceName: expectedVoice, cues: [{ start: 0.12, end: 0.54, text: "A phrase from the actual synthesized audio.", sceneOrder: 1 }] };
+    },
+  });
+  t.after(async () => { await api.close().catch(() => {}); await rm(directory, { recursive: true, force: true }); });
+  const imported = await fetch(`${api.url}/api/episodes/import`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(maryCeleste) });
+  const episode = (await imported.json()).episode;
+  const response = await fetch(`${api.url}/api/episodes/${episode.id}/narration`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ voiceName: expectedVoice }) });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(Buffer.from(result.audioBase64, "base64").subarray(0, 4).toString(), "RIFF");
+  assert.equal(result.voiceName, expectedVoice);
+  assert.deepEqual(result.cues[0], { start: 0.12, end: 0.54, text: "A phrase from the actual synthesized audio.", sceneOrder: 1 });
+  assert.equal(result.sourceText, maryCeleste.script.text);
 });
 
 test("scene duration and subtitle edits are rejected when they break timeline order or bounds", () => {

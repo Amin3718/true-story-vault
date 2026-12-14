@@ -120,10 +120,23 @@ export function validateEpisodeProject(value) {
           const sceneEnd = sceneStart + (Number(production.sceneDurations[cue.sceneOrder - 1]) || 0);
           if (Number.isFinite(cue.start) && Number.isFinite(cue.end) && (cue.start < sceneStart - 0.05 || cue.end > sceneEnd + 0.05)) errors.push(`production.subtitleCues[${index}] must fit within its scene's timing window.`);
         }
+        if (cue?.words !== undefined) {
+          if (!Array.isArray(cue.words) || cue.words.length < 1 || cue.words.length > 20) errors.push(`production.subtitleCues[${index}].words must contain 1–20 timed words.`);
+          let wordEnd = cue?.start ?? 0;
+          for (const [wordIndex, word] of (Array.isArray(cue.words) ? cue.words : []).entries()) {
+            if (!word || typeof word.text !== "string" || !word.text.trim() || !Number.isFinite(word.start) || !Number.isFinite(word.end) || word.start < cue.start - 0.03 || word.end <= word.start || word.end > cue.end + 0.03 || word.start < wordEnd - 0.03) errors.push(`production.subtitleCues[${index}].words[${wordIndex}] has invalid audio timing.`);
+            wordEnd = word?.end ?? wordEnd;
+          }
+        }
         previousStart = cue?.start ?? previousStart;
         previousEnd = cue?.end ?? previousEnd;
         previousSceneOrder = cue?.sceneOrder ?? previousSceneOrder;
       });
+      if (production.narrationVoice !== undefined && !["en-US-AndrewNeural", "en-US-AndrewMultilingualNeural"].includes(production.narrationVoice)) errors.push("production.narrationVoice must be a verified Andrew neural voice.");
+      if (production.narrationScript !== undefined && production.narrationScript !== null && (typeof production.narrationScript !== "string" || production.narrationScript.length > 1600)) errors.push("production.narrationScript is invalid.");
+      if (production.narrationVolume !== undefined && (!Number.isFinite(production.narrationVolume) || production.narrationVolume < 0 || production.narrationVolume > 2)) errors.push("production.narrationVolume must be 0–2.");
+      if (production.musicVolume !== undefined && (!Number.isFinite(production.musicVolume) || production.musicVolume < 0 || production.musicVolume > 2)) errors.push("production.musicVolume must be 0–2.");
+      if (production.narrationOffset !== undefined && (!Number.isFinite(production.narrationOffset) || production.narrationOffset < 0 || production.narrationOffset > 5)) errors.push("production.narrationOffset must be 0–5 seconds.");
       const expectedKinds = [
         [production.narrationAssetId, "narration"],
         [production.musicAssetId, "music"],

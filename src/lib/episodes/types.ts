@@ -17,11 +17,19 @@ export interface EpisodeAsset {
   kind: "narration" | "music" | "sfx";
 }
 
+export interface EpisodeSubtitleWord {
+  text: string;
+  start: number;
+  end: number;
+}
+
 export interface EpisodeSubtitleCue {
   start: number;
   end: number;
   text: string;
   sceneOrder: number;
+  /** Optional word-level timing from the speech provider; phrase timestamps remain the export format. */
+  words?: EpisodeSubtitleWord[];
 }
 
 export interface EpisodeSoundEffectCue {
@@ -36,6 +44,14 @@ export interface EpisodeProduction {
   narrationAssetId: string | null;
   musicAssetId: string | null;
   soundEffects: EpisodeSoundEffectCue[];
+  /** The requested Azure voice, defaulting to verified en-US-AndrewNeural. */
+  narrationVoice?: string;
+  /** Generated voice track is stale if this snapshot differs from script.text. */
+  narrationScript?: string | null;
+  narrationVolume?: number;
+  musicVolume?: number;
+  /** Extra lead-in before narration; subtitles shift with the audio. */
+  narrationOffset?: number;
 }
 
 export interface EpisodeStyleProfile {

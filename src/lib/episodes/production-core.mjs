@@ -122,6 +122,9 @@ export function subtitlesToVtt(cues) {
 export function cuesToCaptionChunks(cues) {
   return cues.map((cue) => {
     const tokens = words(cue.text);
+    const suppliedWords = Array.isArray(cue.words) ? cue.words : [];
+    const exactWordTiming = suppliedWords.length === tokens.length && suppliedWords.every((word, index) => words(word.text)[0] === tokens[index]);
+    if (exactWordTiming) return { text: cue.text, start: cue.start, end: cue.end, words: suppliedWords.map((word) => ({ text: word.text, start: word.start, end: word.end })) };
     const span = cue.end - cue.start;
     const weightTotal = tokens.reduce((sum, token) => sum + token.length, 0) || 1;
     let offset = cue.start;

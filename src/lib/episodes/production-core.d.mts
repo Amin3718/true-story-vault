@@ -3,6 +3,7 @@ export interface EpisodeSubtitleCueData {
   end: number;
   text: string;
   sceneOrder: number;
+  words?: Array<{ text: string; start: number; end: number }>;
 }
 
 export function computeSceneDurations(scenes: Array<{ narrationText: string }>, targetSeconds?: number): number[];
