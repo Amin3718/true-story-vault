@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "re
 import ShortPlayer from "./components/ShortPlayer";
 import EpisodePicker from "./components/EpisodePicker";
 import EpisodeStoryEditor from "./components/EpisodeStoryEditor";
+import EpisodeProductionStudio from "./components/EpisodeProductionStudio";
 import {
   createEpisode,
   downloadEpisodeProject,
@@ -325,7 +326,7 @@ function EmptyEpisodeWorkspace({
           <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
           <span>اپیزود مستقل · استودیوی داستان</span>
           <span className="text-amber-300/50">•</span>
-          <span dir="ltr">Phase 2</span>
+          <span dir="ltr">Phase 3</span>
         </div>
         <h1 className="text-3xl font-black tracking-tight text-white md:text-4xl">{draft.title}</h1>
         <p className="mx-auto max-w-2xl text-sm leading-7 text-slate-300">
@@ -376,6 +377,7 @@ function EmptyEpisodeWorkspace({
         </form>
       </Card>
       <EpisodeStoryEditor episode={draft} onSave={onSave} />
+      <EpisodeProductionStudio episode={draft} onSave={onSave} />
     </div>
   );
 }

@@ -16,13 +16,14 @@ export class EpisodeStoreError extends Error {
 
 export function migrateEpisodeProject(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
-  if (value.schemaVersion !== 1) return value;
+  if (value.schemaVersion !== 1 && value.schemaVersion !== 2) return value;
   return {
     ...value,
     schemaVersion: EPISODE_SCHEMA_VERSION,
     visualStylePreference: value.visualStylePreference || DEFAULT_VISUAL_STYLE,
     script: { ...value.script, targetDurationSeconds: value.script?.targetDurationSeconds ?? null },
     styleProfile: value.styleProfile ?? null,
+    production: value.production ?? null,
   };
 }
 
@@ -66,6 +67,7 @@ export function createEmptyEpisode({ id = randomUUID(), title = "Untitled docume
     subtitles: null,
     music: null,
     timeline: { duration: 0, sceneIds: [] },
+    production: null,
   };
   validateDraft(episode);
   return episode;
