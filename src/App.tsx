@@ -358,7 +358,7 @@ function EmptyEpisodeWorkspace({
           </label>
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="rounded-xl bg-black/25 px-3 py-2.5 text-xs leading-6 text-slate-300 ring-1 ring-white/5">
-              <span className="font-bold text-amber-200">وضعیت محتوا:</span> {draft.script.text ? `${draft.scenes.length} صحنه و فیلمنامه ذخیره شده‌اند؛` : "فیلمنامه و صحنه‌ها هنوز تولید یا ذخیره نشده‌اند؛"} تصاویر، روایت صوتی، زیرنویس و موسیقی در فازهای بعدی هستند.
+              <span className="font-bold text-amber-200">وضعیت محتوا:</span> {draft.script.text ? `${draft.scenes.length} صحنه و فیلمنامه ذخیره شده‌اند؛` : "فیلمنامه و صحنه‌ها هنوز تولید یا ذخیره نشده‌اند؛"} تصویرسازی SVG و زیرنویس تخمینی در همین فاز ساخته می‌شوند؛ روایت صوتی باید بارگذاری شود و تصویر هوش مصنوعی تولید نمی‌شود.
             </div>
             <div className="rounded-xl bg-black/25 px-3 py-2.5 text-xs leading-6 text-slate-400 ring-1 ring-white/5">
               شناسه مستقل پروژه:
