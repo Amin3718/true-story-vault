@@ -4,9 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
+    "dev:studio": "vite --host 0.0.0.0",
+    "dev:api": "node server/index.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "node scripts/preview.mjs",
+    "test": "node --test"
   },
   "dependencies": {
     "clsx": "2.1.1",

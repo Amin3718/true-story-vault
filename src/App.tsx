@@ -1,5 +1,16 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import ShortPlayer from "./components/ShortPlayer";
+import EpisodePicker from "./components/EpisodePicker";
+import EpisodeStoryEditor from "./components/EpisodeStoryEditor";
+import {
+  createEpisode,
+  downloadEpisodeProject,
+  getEpisode,
+  importEpisodeProject,
+  listEpisodes,
+  saveEpisode,
+} from "./lib/episodes/api";
+import { DOSS_REFERENCE_ID, type EpisodeProject, type EpisodeSummary } from "./lib/episodes/types";
 import { buildStory } from "./lib/story";
 import type { Timeline } from "./lib/types";
 
@@ -83,7 +94,7 @@ function CopyButton({
   );
 }
 
-export default function App() {
+function DossProduction({ episodePicker }: { episodePicker: ReactNode }) {
   const story = useMemo(() => buildStory(TIMELINE), []);
   const [copiedId, setCopiedId] = useState("");
 
@@ -107,6 +118,7 @@ export default function App() {
       className="min-h-screen bg-[radial-gradient(ellipse_at_top,#1e2a3a_0%,#0b101d_48%,#04060c_100%)] px-4 py-8 text-slate-100 md:px-8 md:py-10"
     >
       <div className="mx-auto max-w-6xl space-y-8">
+        {episodePicker}
         {/* Header */}
         <header className="space-y-3 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-4 py-1 text-xs font-bold text-amber-200">
@@ -253,6 +265,233 @@ export default function App() {
             </Card>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function summarizeEpisode(episode: EpisodeProject): EpisodeSummary {
+  return {
+    id: episode.id,
+    title: episode.title,
+    topic: episode.topic,
+    createdAt: episode.createdAt,
+    updatedAt: episode.updatedAt,
+    status: episode.status,
+  };
+}
+
+function getInitialEpisodeId() {
+  try {
+    return localStorage.getItem("true-stories-vault-active-episode") || DOSS_REFERENCE_ID;
+  } catch {
+    return DOSS_REFERENCE_ID;
+  }
+}
+
+function EmptyEpisodeWorkspace({
+  episode,
+  onSave,
+  onReturnToReference,
+}: {
+  episode: EpisodeProject;
+  onSave: (project: EpisodeProject) => Promise<void>;
+  onReturnToReference: () => void;
+}) {
+  const [draft, setDraft] = useState(episode);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => setDraft(episode), [episode]);
+
+  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSaving(true);
+    setMessage("");
+    try {
+      await onSave(draft);
+      setMessage("پیش‌نویس مستقل ذخیره شد.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "ذخیره پیش‌نویس انجام نشد.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <header className="space-y-2 text-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/10 px-4 py-1 text-xs font-bold text-amber-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+          <span>اپیزود مستقل · استودیوی داستان</span>
+          <span className="text-amber-300/50">•</span>
+          <span dir="ltr">Phase 2</span>
+        </div>
+        <h1 className="text-3xl font-black tracking-tight text-white md:text-4xl">{draft.title}</h1>
+        <p className="mx-auto max-w-2xl text-sm leading-7 text-slate-300">
+          این پروژه جداگانه ذخیره می‌شود. موضوع را وارد کنید تا فیلمنامه انگلیسی و ۱۰ تا ۱۵ صحنهٔ سینمایی برای بازبینی ساخته شوند؛ نسخه مرجع دزموند داس بدون تغییر باقی می‌ماند.
+        </p>
+      </header>
+
+      <Card title="اطلاعات پیش‌نویس">
+        <form onSubmit={handleSave} className="space-y-4">
+          <label className="block text-xs font-bold text-slate-300">
+            نام پروژه
+            <input
+              maxLength={120}
+              value={draft.title}
+              onChange={(event) => setDraft((current) => ({ ...current, title: event.currentTarget.value }))}
+              className="mt-1.5 block w-full rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-white outline-none focus:border-amber-300/60"
+            />
+          </label>
+          <label className="block text-xs font-bold text-slate-300">
+            موضوع
+            <textarea
+              maxLength={500}
+              rows={3}
+              value={draft.topic}
+              onChange={(event) => setDraft((current) => ({ ...current, topic: event.currentTarget.value }))}
+              placeholder="مثلاً: ماجرای واقعی مأموریت آپولو ۱۳"
+              className="mt-1.5 block w-full resize-y rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 text-sm text-white outline-none placeholder:text-slate-500 focus:border-amber-300/60"
+            />
+          </label>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="rounded-xl bg-black/25 px-3 py-2.5 text-xs leading-6 text-slate-300 ring-1 ring-white/5">
+              <span className="font-bold text-amber-200">وضعیت محتوا:</span> {draft.script.text ? `${draft.scenes.length} صحنه و فیلمنامه ذخیره شده‌اند؛` : "فیلمنامه و صحنه‌ها هنوز تولید یا ذخیره نشده‌اند؛"} تصاویر، روایت صوتی، زیرنویس و موسیقی در فازهای بعدی هستند.
+            </div>
+            <div className="rounded-xl bg-black/25 px-3 py-2.5 text-xs leading-6 text-slate-400 ring-1 ring-white/5">
+              شناسه مستقل پروژه:
+              <span dir="ltr" className="mt-1 block break-all font-mono text-[11px] text-slate-200">{draft.id}</span>
+            </div>
+          </div>
+          {message && <p role="status" className="text-xs text-amber-200">{message}</p>}
+          <div className="flex flex-wrap justify-between gap-2">
+            <button type="button" onClick={onReturnToReference} className="rounded-xl border border-white/10 bg-white/[0.05] px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:bg-white/10">
+              بازگشت به نسخه مرجع دزموند داس
+            </button>
+            <button type="submit" disabled={saving} className="rounded-xl bg-gradient-to-l from-amber-300 via-amber-400 to-orange-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-amber-500/15 transition hover:brightness-110 disabled:opacity-50">
+              {saving ? "در حال ذخیره…" : "ذخیره تغییرات"}
+            </button>
+          </div>
+        </form>
+      </Card>
+      <EpisodeStoryEditor episode={draft} onSave={onSave} />
+    </div>
+  );
+}
+
+export default function App() {
+  const [episodes, setEpisodes] = useState<EpisodeSummary[]>([]);
+  const [activeId, setActiveId] = useState(getInitialEpisodeId);
+  const [activeDraft, setActiveDraft] = useState<EpisodeProject | null>(null);
+  const [episodeListLoading, setEpisodeListLoading] = useState(true);
+  const [draftLoading, setDraftLoading] = useState(false);
+  const [storageError, setStorageError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    listEpisodes()
+      .then((items) => {
+        if (alive) setEpisodes(items);
+      })
+      .catch((error: unknown) => {
+        if (alive) setStorageError(error instanceof Error ? error.message : "بارگذاری فهرست پروژه‌ها انجام نشد.");
+      })
+      .finally(() => {
+        if (alive) setEpisodeListLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("true-stories-vault-active-episode", activeId);
+    } catch {
+      // Active selection persistence is a convenience; the server remains authoritative for episode data.
+    }
+  }, [activeId]);
+
+  useEffect(() => {
+    let alive = true;
+    if (activeId === DOSS_REFERENCE_ID) {
+      setActiveDraft(null);
+      setDraftLoading(false);
+      return;
+    }
+    setDraftLoading(true);
+    getEpisode(activeId)
+      .then((episode) => {
+        if (alive) {
+          setActiveDraft(episode);
+          setStorageError("");
+        }
+      })
+      .catch((error: unknown) => {
+        if (!alive) return;
+        setStorageError(error instanceof Error ? error.message : "بارگذاری پیش‌نویس انجام نشد.");
+        setActiveId(DOSS_REFERENCE_ID);
+      })
+      .finally(() => {
+        if (alive) setDraftLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [activeId]);
+
+  const selectEpisode = (id: string) => {
+    setStorageError("");
+    setActiveId(id);
+  };
+
+  const handleCreate = async (input: { title: string; topic: string; visualStylePreference: string }) => {
+    const episode = await createEpisode(input);
+    setEpisodes((current) => [summarizeEpisode(episode), ...current.filter((item) => item.id !== episode.id)]);
+    setActiveDraft(episode);
+    selectEpisode(episode.id);
+  };
+
+  const handleImport = async (project: unknown) => {
+    const episode = await importEpisodeProject(project);
+    setEpisodes((current) => [summarizeEpisode(episode), ...current.filter((item) => item.id !== episode.id)]);
+    setActiveDraft(episode);
+    selectEpisode(episode.id);
+  };
+
+  const handleSave = async (project: EpisodeProject) => {
+    const saved = await saveEpisode(project);
+    setActiveDraft(saved);
+    setEpisodes((current) => current.map((item) => item.id === saved.id ? summarizeEpisode(saved) : item));
+  };
+
+  const picker = (
+    <EpisodePicker
+      episodes={episodes}
+      activeId={activeId}
+      loading={episodeListLoading}
+      storageError={storageError}
+      onSelect={selectEpisode}
+      onCreate={handleCreate}
+      onImport={handleImport}
+      onExport={downloadEpisodeProject}
+    />
+  );
+
+  if (activeId === DOSS_REFERENCE_ID) return <DossProduction episodePicker={picker} />;
+
+  return (
+    <div dir="rtl" className="min-h-screen bg-[radial-gradient(ellipse_at_top,#1e2a3a_0%,#0b101d_48%,#04060c_100%)] px-4 py-8 text-slate-100 md:px-8 md:py-10">
+      <div className="mx-auto max-w-6xl space-y-5">
+        {picker}
+        {draftLoading || !activeDraft ? (
+          <div className="rounded-3xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-300">
+            {storageError || "در حال بارگذاری پیش‌نویس…"}
+          </div>
+        ) : (
+          <EmptyEpisodeWorkspace episode={activeDraft} onSave={handleSave} onReturnToReference={() => selectEpisode(DOSS_REFERENCE_ID)} />
+        )}
       </div>
     </div>
   );
