@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 2,
+  "id": "08d7cd0d-53bb-46a4-b3e8-22159d5b814a",
+  "title": "The Mary Celeste: A Ship Without Its Crew",
+  "topic": "The true historical mystery of the abandoned Mary Celeste",
+  "visualStylePreference": "Cinematic historical documentary illustration with restrained painterly realism, salt-worn textures, and quiet suspense.",
+  "createdAt": "2026-12-14T00:00:00.000Z",
+  "updatedAt": "2026-12-14T00:00:00.000Z",
+  "status": "draft",
+  "script": {
+    "language": "en",
+    "text": "In 1872, a merchant brig drifted across the Atlantic without a crew. The Mary Celeste sailed from New York toward Genoa with ten aboard. Captain Benjamin Briggs, his wife, their daughter, and seven sailors. On December fifth, the Dei Gratia found her near the Azores. She remained afloat, though some sails were damaged and water entered. The lifeboat had vanished; the captain, family, and crew were gone. Food and possessions remained, but no note explained their sudden departure. Several cargo barrels leaked; investigators found no proof of an explosion. A Gibraltar inquiry found no evidence of piracy, mutiny, or violence. The chronometer was missing, and a pump lay partly dismantled. Weather or mistaken danger may explain it, but records cannot confirm either. The Mary Celeste sailed onward; ten people's fate remains unknown.",
+    "targetDurationSeconds": 58
+  },
+  "styleProfile": {
+    "name": "Atlantic archival cinema",
+    "visualStyle": "Cinematic historical documentary illustration with restrained painterly realism, salt-worn textures, and quiet suspense.",
+    "palette": [
+      "#142B3A",
+      "#587487",
+      "#D8C6A3",
+      "#A95E42"
+    ],
+    "lighting": "Cool Atlantic daylight, soft fog, and warm lantern accents used sparingly.",
+    "cameraLanguage": "Measured wide establishing frames, slow push-ins, and intimate nautical detail shots.",
+    "consistencyRules": [
+      "Keep the ship design and late nineteenth-century details consistent across every scene.",
+      "Use the same muted blue, weathered ivory, and rust palette throughout.",
+      "Keep the mystery restrained; do not depict an invented explanation as fact."
+    ],
+    "promptPrefix": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain"
+  },
+  "scenes": [
+    {
+      "id": "10fdfccd-887c-4068-99c1-ef92f76c01e2",
+      "order": 1,
+      "narrationText": "In 1872, a merchant brig drifted across the Atlantic without a crew.",
+      "visualDescription": "A lone merchant brig crosses a vast gray Atlantic, its sails slack beneath a low ceiling of cloud.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Show a historically plausible two-masted merchant brig small against open water, with no people visible and a broad empty horizon.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Open Atlantic Ocean",
+        "timePeriod": "1872",
+        "subjects": [
+          "Mary Celeste merchant brig"
+        ],
+        "mood": "tense",
+        "shotType": "establishing"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "dissolve"
+    },
+    {
+      "id": "c2773b99-3e24-44fd-98ff-f93a4f590989",
+      "order": 2,
+      "narrationText": "The Mary Celeste sailed from New York toward Genoa with ten aboard.",
+      "visualDescription": "A chart table links New York to Genoa as the Mary Celeste begins a long transatlantic passage.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Frame a period nautical chart, a route line toward Genoa, and a ship model under natural cabin light; avoid modern instruments.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "A merchant brig departing New York",
+        "timePeriod": "November 1872",
+        "subjects": [
+          "Mary Celeste",
+          "Atlantic chart"
+        ],
+        "mood": "curious",
+        "shotType": "detail"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "zoom"
+    },
+    {
+      "id": "83055d0a-cc56-481e-b022-8cd1eb59788c",
+      "order": 3,
+      "narrationText": "Captain Benjamin Briggs, his wife, their daughter, and seven sailors.",
+      "visualDescription": "A respectful glimpse of a captain, his family, and sailors preparing for an ordinary voyage.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Show a historically grounded family and crew on deck in 1870s clothing, candid and unposed, with no implied foreboding.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Mary Celeste deck",
+        "timePeriod": "1872",
+        "subjects": [
+          "Benjamin Briggs",
+          "Sarah Briggs",
+          "young daughter",
+          "seven sailors"
+        ],
+        "mood": "reflective",
+        "shotType": "medium"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "dissolve"
+    },
+    {
+      "id": "9bd2d13e-13c8-4488-80d4-89cb20289fbc",
+      "order": 4,
+      "narrationText": "On December fifth, the Dei Gratia found her near the Azores.",
+      "visualDescription": "From the Dei Gratia, lookouts sight another vessel near the distant Azores through broken cloud.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Compose the Dei Gratia foreground rail and a second brig far out at sea near a hazy island horizon.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Near the Azores",
+        "timePeriod": "December 5, 1872",
+        "subjects": [
+          "Dei Gratia crew",
+          "Mary Celeste"
+        ],
+        "mood": "curious",
+        "shotType": "wide"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "zoom"
+    },
+    {
+      "id": "c78bbcda-7acb-4249-a4a9-a3c87dd9acad",
+      "order": 5,
+      "narrationText": "She remained afloat, though some sails were damaged and water entered.",
+      "visualDescription": "The Mary Celeste rides the swell, partly damaged but still intact, with water visible below deck.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Depict a seaworthy wooden brig under partial sail, weather-marked rigging, and a restrained cutaway hint of water in the hold.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Aboard the Mary Celeste",
+        "timePeriod": "December 1872",
+        "subjects": [
+          "Mary Celeste"
+        ],
+        "mood": "tense",
+        "shotType": "tracking"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "dissolve"
+    },
+    {
+      "id": "3b7c87e3-2b76-49a4-bcd3-54879adc8d3e",
+      "order": 6,
+      "narrationText": "The lifeboat had vanished; the captain, family, and crew were gone.",
+      "visualDescription": "A quiet, empty deck and vacant davits make the missing lifeboat unmistakable.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Focus on empty lifeboat davits, ropes, and a deserted deck; do not show bodies, violence, or imagined struggle.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Mary Celeste deck",
+        "timePeriod": "December 1872",
+        "subjects": [
+          "empty lifeboat davits"
+        ],
+        "mood": "somber",
+        "shotType": "wide"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "flash"
+    },
+    {
+      "id": "68232310-e88f-4c86-bbc9-b84c49971da9",
+      "order": 7,
+      "narrationText": "Food and possessions remained, but no note explained their sudden departure.",
+      "visualDescription": "An untouched table, folded clothing, and provisions sit in a ship without its occupants.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Render a period cabin with modest belongings and food left behind, naturally lit and carefully observed, no readable text.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Mary Celeste cabin",
+        "timePeriod": "1872",
+        "subjects": [
+          "shipboard provisions",
+          "personal effects"
+        ],
+        "mood": "quiet",
+        "shotType": "detail"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "dissolve"
+    },
+    {
+      "id": "268d8089-3495-4468-8424-fba0017adbb1",
+      "order": 8,
+      "narrationText": "Several cargo barrels leaked; investigators found no proof of an explosion.",
+      "visualDescription": "Barrels in the hold show signs of leakage while the ship remains afloat and unexplained.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Show wooden cargo casks, a small dark stain on planks, and sturdy hull structure; avoid flames or explosion imagery.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Cargo hold",
+        "timePeriod": "1872",
+        "subjects": [
+          "alcohol cargo barrels"
+        ],
+        "mood": "tense",
+        "shotType": "close-up"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "zoom"
+    },
+    {
+      "id": "e8a7e570-6864-4ae9-84e2-2ea6bc96aafb",
+      "order": 9,
+      "narrationText": "A Gibraltar inquiry found no evidence of piracy, mutiny, or violence.",
+      "visualDescription": "A formal inquiry in Gibraltar examines documents and evidence without reaching a dramatic verdict.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Period officials study ship papers at a wooden table in a restrained 1870s maritime inquiry room; no sensational courtroom staging.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Gibraltar inquiry room",
+        "timePeriod": "1873",
+        "subjects": [
+          "maritime investigators",
+          "ship records"
+        ],
+        "mood": "reflective",
+        "shotType": "medium"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "dissolve"
+    },
+    {
+      "id": "fdd83f24-085f-41fb-9b3b-d8ee1aa8f27e",
+      "order": 10,
+      "narrationText": "The chronometer was missing, and a pump lay partly dismantled.",
+      "visualDescription": "A dismantled pump and an empty chronometer shelf leave small clues but no answer.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Use a close detail of a partly disassembled hand pump and an empty mounting place for a marine chronometer.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Mary Celeste interior",
+        "timePeriod": "1872",
+        "subjects": [
+          "ship pump",
+          "empty chronometer mount"
+        ],
+        "mood": "curious",
+        "shotType": "detail"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "zoom"
+    },
+    {
+      "id": "bb81f6e4-f2b2-435d-9a98-15f9fc917c04",
+      "order": 11,
+      "narrationText": "Weather or mistaken danger may explain it, but records cannot confirm either.",
+      "visualDescription": "Clouds gather over open water as a chart and uncertain weather notes remain inconclusive.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. Show unsettled but not catastrophic Atlantic weather beyond a chart table, suggesting possibilities without asserting a cause.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Atlantic Ocean and ship cabin",
+        "timePeriod": "Late 1872",
+        "subjects": [
+          "storm clouds",
+          "nautical chart"
+        ],
+        "mood": "somber",
+        "shotType": "aerial"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "whip"
+    },
+    {
+      "id": "a69d0023-c9c2-4492-b194-870d7aa0757c",
+      "order": 12,
+      "narrationText": "The Mary Celeste sailed onward; ten people's fate remains unknown.",
+      "visualDescription": "The brig recedes into a broad horizon, leaving the unanswered fate of its ten occupants.",
+      "imagePrompt": "Cinematic 1870s maritime documentary illustration, muted Atlantic blue and weathered ivory, subtle film grain. End on the Mary Celeste sailing into pale sea haze, calm and historically grounded, with an open horizon and no supernatural elements.",
+      "imageAssetId": null,
+      "metadata": {
+        "setting": "Open Atlantic Ocean",
+        "timePeriod": "After the discovery, 1872",
+        "subjects": [
+          "Mary Celeste"
+        ],
+        "mood": "hopeful",
+        "shotType": "establishing"
+      },
+      "start": 0,
+      "end": 0,
+      "transition": "dissolve"
+    }
+  ],
+  "assets": [],
+  "narration": null,
+  "subtitles": null,
+  "music": null,
+  "timeline": {
+    "duration": 0,
+    "sceneIds": [
+      "10fdfccd-887c-4068-99c1-ef92f76c01e2",
+      "c2773b99-3e24-44fd-98ff-f93a4f590989",
+      "83055d0a-cc56-481e-b022-8cd1eb59788c",
+      "9bd2d13e-13c8-4488-80d4-89cb20289fbc",
+      "c78bbcda-7acb-4249-a4a9-a3c87dd9acad",
+      "3b7c87e3-2b76-49a4-bcd3-54879adc8d3e",
+      "68232310-e88f-4c86-bbc9-b84c49971da9",
+      "268d8089-3495-4468-8424-fba0017adbb1",
+      "e8a7e570-6864-4ae9-84e2-2ea6bc96aafb",
+      "fdd83f24-085f-41fb-9b3b-d8ee1aa8f27e",
+      "bb81f6e4-f2b2-435d-9a98-15f9fc917c04",
+      "a69d0023-c9c2-4492-b194-870d7aa0757c"
+    ]
+  }
+}
