@@ -132,7 +132,7 @@ export function validateEpisodeProject(value) {
         previousEnd = cue?.end ?? previousEnd;
         previousSceneOrder = cue?.sceneOrder ?? previousSceneOrder;
       });
-      if (production.narrationVoice !== undefined && !["en-US-AndrewNeural", "en-US-AndrewMultilingualNeural"].includes(production.narrationVoice)) errors.push("production.narrationVoice must be a verified Andrew neural voice.");
+      if (production.narrationVoice !== undefined && !["am_michael", "en-US-AndrewNeural", "en-US-AndrewMultilingualNeural"].includes(production.narrationVoice)) errors.push("production.narrationVoice must be a supported narration voice id.");
       if (production.narrationScript !== undefined && production.narrationScript !== null && (typeof production.narrationScript !== "string" || production.narrationScript.length > 1600)) errors.push("production.narrationScript is invalid.");
       if (production.narrationVolume !== undefined && (!Number.isFinite(production.narrationVolume) || production.narrationVolume < 0 || production.narrationVolume > 2)) errors.push("production.narrationVolume must be 0–2.");
       if (production.musicVolume !== undefined && (!Number.isFinite(production.musicVolume) || production.musicVolume < 0 || production.musicVolume > 2)) errors.push("production.musicVolume must be 0–2.");

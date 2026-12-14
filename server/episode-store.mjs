@@ -39,7 +39,7 @@ function withDefaultNarrationVoice(value) {
       narrationAssetId: value.production?.narrationAssetId ?? null,
       musicAssetId: value.production?.musicAssetId ?? null,
       soundEffects: value.production?.soundEffects ?? [],
-      narrationVoice: value.production?.narrationVoice ?? "en-US-AndrewNeural",
+      narrationVoice: value.production?.narrationVoice ?? "am_michael",
       narrationScript: value.production?.narrationScript ?? null,
       narrationVolume: value.production?.narrationVolume ?? 0.96,
       musicVolume: value.production?.musicVolume ?? 0.22,

@@ -7,6 +7,7 @@ import { computeSceneDurations, makeSubtitleCues, subtitlesToSrt, subtitlesToVtt
 import { createAudioUrl, readEpisodeAudio, removeEpisodeAudio, saveEpisodeAudio } from "../lib/episodes/mediaStore";
 import { EpisodeProject, EpisodeAsset, EpisodeProduction, EpisodeSubtitleCue } from "../lib/episodes/types";
 import { H, W } from "../lib/draw";
+import { generateKokoroNarration, KOKORO_VOICE } from "../lib/episodes/kokoroNarration.mjs";
 
 interface Props {
   episode: EpisodeProject;
@@ -15,35 +16,7 @@ interface Props {
 
 const cardClass = "rounded-3xl border border-white/10 bg-white/[0.035] p-5 shadow-[0_8px_32px_rgba(0,0,0,0.24)]";
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
-const DEFAULT_NARRATION_VOICE = "en-US-AndrewNeural";
-const ANDREW_MULTILINGUAL_VOICE = "en-US-AndrewMultilingualNeural";
-
-interface SpeechStatus {
-  configured: boolean;
-  missing: string[];
-  message: string;
-}
-
-function audioFromBase64(value: string): Blob {
-  const binary = atob(value);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
-  return new Blob([bytes], { type: "audio/wav" });
-}
-
-function narrationSceneDurations(cues: EpisodeSubtitleCue[], scenes: EpisodeProject["scenes"], duration: number): number[] {
-  const fallback = computeSceneDurations(scenes, duration);
-  const starts = [0];
-  for (let index = 1; index < scenes.length; index++) {
-    const prior = [...cues].reverse().find((cue) => cue.sceneOrder === index);
-    const next = cues.find((cue) => cue.sceneOrder === index + 1);
-    starts.push(prior && next ? (prior.end + next.start) / 2 : fallback.slice(0, index).reduce((sum, value) => sum + value, 0));
-  }
-  const bounds = [...starts, duration];
-  const durations = bounds.slice(1).map((end, index) => Number((end - bounds[index]).toFixed(3)));
-  if (durations.some((value) => value < 1 || value > 30) || Math.abs(durations.reduce((sum, value) => sum + value, 0) - duration) > 0.02) return fallback;
-  return durations;
-}
+const DEFAULT_NARRATION_VOICE = KOKORO_VOICE;
 
 function initialProduction(episode: EpisodeProject): EpisodeProduction {
   const scenes = episode.scenes;
@@ -125,11 +98,8 @@ export default function EpisodeProductionStudio({ episode, onSave }: Props) {
   const [subtitleDirty, setSubtitleDirty] = useState(false);
   const [codecStatus, setCodecStatus] = useState<"checking" | "supported" | "unsupported">("checking");
   const [sfxScene, setSfxScene] = useState(0);
-  const [speechPreviewing, setSpeechPreviewing] = useState(false);
-  const [speechStatus, setSpeechStatus] = useState<SpeechStatus | null>(null);
-  const [availableVoices, setAvailableVoices] = useState<string[]>([]);
   const [voiceBusy, setVoiceBusy] = useState(false);
-  const [voicePreviewUrl, setVoicePreviewUrl] = useState("");
+  const [voiceProgress, setVoiceProgress] = useState<{ phase: string; percent: number | null; detail: string } | null>(null);
   const generatedNarrationIsCurrent = production.narrationScript === episode.script.text && Boolean(production.narrationAssetId);
   const generatedNarrationIsStale = Boolean(production.narrationScript) && !generatedNarrationIsCurrent;
   const narrationOffset = production.narrationAssetId && !generatedNarrationIsStale ? (production.narrationOffset ?? 0) : 0;
@@ -187,28 +157,6 @@ export default function EpisodeProductionStudio({ episode, onSave }: Props) {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    setSpeechStatus(null);
-    setAvailableVoices([]);
-    fetch("/api/speech/status").then(async (response) => {
-      const status = await response.json() as SpeechStatus;
-      if (!active) return;
-      setSpeechStatus(status);
-      if (!status.configured) return;
-      const voiceResponse = await fetch("/api/speech/voices");
-      const payload = await voiceResponse.json() as { voices?: string[]; defaultVoice?: string | null; error?: string };
-      if (!voiceResponse.ok) throw new Error(payload.error ?? "Could not verify Andrew voice availability.");
-      if (!active) return;
-      setAvailableVoices(payload.voices ?? []);
-      if (payload.defaultVoice && !((payload.voices ?? []).includes(production.narrationVoice ?? ""))) {
-        setProduction((current) => ({ ...current, narrationVoice: payload.defaultVoice ?? DEFAULT_NARRATION_VOICE }));
-      }
-      if (!(payload.voices ?? []).length) setError("This Azure Speech region did not verify either requested Andrew Neural voice. No voice fallback was selected.");
-    }).catch((cause: unknown) => { if (active) setError(cause instanceof Error ? cause.message : "Could not check neural narration availability."); });
-    return () => { active = false; };
-  }, [episode.id]);
-
-  useEffect(() => {
     if (playing || !renderData) return;
     const ctx = canvasRef.current?.getContext("2d", { alpha: false });
     if (ctx) renderFrame(ctx, currentTimeRef.current, renderData.story, renderData.images, { showCaptions: true, captionTheme: "gold", showEffects: true });
@@ -242,11 +190,6 @@ export default function EpisodeProductionStudio({ episode, onSave }: Props) {
 
   useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
   useEffect(() => () => { Object.values(audioUrls).forEach(URL.revokeObjectURL); }, [audioUrls]);
-  useEffect(() => {
-    setSpeechPreviewing(false);
-    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
-  }, [episode.id, episode.script.text]);
-  useEffect(() => () => { if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel(); }, []);
 
   const persist = async (nextAssets: EpisodeAsset[], nextProduction: EpisodeProduction) => {
     setSaving(true);
@@ -382,82 +325,38 @@ export default function EpisodeProductionStudio({ episode, onSave }: Props) {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Audio mix export failed."); }
   };
 
-  const previewAndrewVoice = async () => {
-    setError(""); setMessage("");
-    if (!speechStatus?.configured) { setError("Microsoft Azure Speech is not configured. No neural audio has been generated; browser SpeechSynthesis is not a substitute."); return; }
-    if (!availableVoices.includes(production.narrationVoice ?? DEFAULT_NARRATION_VOICE)) { setError("The selected Andrew voice has not been verified as available in this Azure Speech resource."); return; }
-    setVoiceBusy(true);
+  const generateKokoroTrack = async () => {
+    setError(""); setMessage(""); setVoiceBusy(true); setVoiceProgress({ phase: "download", percent: null, detail: "Starting local Kokoro worker…" });
     try {
-      const response = await fetch(`/api/episodes/${episode.id}/narration-preview`, {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ voiceName: production.narrationVoice, text: "This is a preview of the selected Microsoft Andrew neural narration voice." }),
-      });
-      const payload = await response.json() as { audioBase64?: string; error?: string };
-      if (!response.ok || !payload.audioBase64) throw new Error(payload.error ?? "Azure neural voice preview failed.");
-      const url = URL.createObjectURL(audioFromBase64(payload.audioBase64));
-      setVoicePreviewUrl((previous) => { if (previous) URL.revokeObjectURL(previous); return url; });
-      setMessage("پیش‌نمایش واقعی Azure آماده شد؛ دکمه پخش فایل را اجرا کنید.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Azure neural voice preview failed."); }
-    finally { setVoiceBusy(false); }
-  };
-
-  const generateAndrewNarration = async () => {
-    setError(""); setMessage("");
-    if (!speechStatus?.configured) { setError("Microsoft Azure Speech credentials are missing. No downloadable narration can be generated until the service is configured."); return; }
-    if (!availableVoices.includes(production.narrationVoice ?? DEFAULT_NARRATION_VOICE)) { setError("The selected voice is not verified by the configured Azure Speech resource."); return; }
-    if (!episode.script.text.trim()) { setError("Save a non-empty English narration script before synthesis."); return; }
-    setVoiceBusy(true);
-    try {
-      const response = await fetch(`/api/episodes/${episode.id}/narration`, {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ voiceName: production.narrationVoice }),
-      });
-      const payload = await response.json() as { audioBase64?: string; audioDuration?: number; voiceName?: string; cues?: EpisodeSubtitleCue[]; sourceText?: string; error?: string };
-      if (!response.ok || !payload.audioBase64 || !payload.cues?.length || !payload.audioDuration || payload.sourceText !== episode.script.text) {
-        throw new Error(payload.error ?? "Azure returned no synchronized narration file; nothing was stored.");
-      }
-      const blob = audioFromBase64(payload.audioBase64);
-      if (blob.size < 44 || blob.size > MAX_UPLOAD_BYTES) throw new Error("Generated WAV did not pass the 50 MB audio file check.");
-      const asset: EpisodeAsset = { id: crypto.randomUUID(), fileName: `${episode.id}-andrew-neural.wav`, mediaType: "audio/wav", sizeBytes: blob.size, kind: "narration" };
-      const durations = narrationSceneDurations(payload.cues, episode.scenes, payload.audioDuration);
+      const result = await generateKokoroNarration(episode.scenes, (progress) => setVoiceProgress(progress));
+      if (result.blob.size > MAX_UPLOAD_BYTES) throw new Error("Generated WAV exceeds the 50 MB local audio limit.");
+      const asset: EpisodeAsset = { id: crypto.randomUUID(), fileName: `${episode.id}-kokoro-am-michael.wav`, mediaType: "audio/wav", sizeBytes: result.blob.size, kind: "narration" };
+      const durations = result.sceneDurations;
+      if (durations.some((duration) => duration < 1 || duration > 30)) throw new Error("Generated scene timings are outside the supported one-to-thirty-second range.");
       const nextAssets = [...assets, asset];
       const nextProduction: EpisodeProduction = {
         ...production,
         narrationAssetId: asset.id,
-        narrationVoice: payload.voiceName ?? production.narrationVoice ?? DEFAULT_NARRATION_VOICE,
+        narrationVoice: result.voice,
         narrationScript: episode.script.text,
         narrationVolume: production.narrationVolume ?? 0.96,
         narrationOffset: 0,
         sceneDurations: durations,
-        subtitleCues: payload.cues,
+        subtitleCues: result.cues,
       };
-      if (Math.abs(durations.reduce((sum, value) => sum + value, 0) - payload.audioDuration) > 0.05) throw new Error("Audio-derived scene timeline could not be aligned to the generated voice duration.");
-      await saveEpisodeAudio(episode.id, asset, blob);
+      if (Math.abs(durations.reduce((sum, value) => sum + value, 0) - result.duration) > 0.06) throw new Error("Generated timing metadata does not match the WAV duration closely enough; nothing was saved.");
+      await saveEpisodeAudio(episode.id, asset, result.blob);
       try { await persist(nextAssets, nextProduction); }
       catch (cause) { await removeEpisodeAudio(episode.id, asset.id).catch(() => {}); throw cause; }
-      setAudioBlobs((current) => ({ ...current, [asset.id]: blob }));
-      setAudioUrls((current) => ({ ...current, [asset.id]: createAudioUrl(blob) }));
+      setAudioBlobs((current) => ({ ...current, [asset.id]: result.blob }));
+      setAudioUrls((current) => ({ ...current, [asset.id]: createAudioUrl(result.blob) }));
       setSubtitleDirty(false);
-      setVoicePreviewUrl("");
       setVideoUrl("");
-      setMessage(`Real ${asset.fileName} WAV generated with verified ${nextProduction.narrationVoice}; captions use Azure word-boundary timings.`);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Azure neural narration failed; no new audio was stored."); }
-    finally { setVoiceBusy(false); }
-  };
-
-  const previewSpeech = () => {
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      setError("Speech Synthesis در این مرورگر پشتیبانی نمی‌شود."); return;
-    }
-    if (speechPreviewing) { window.speechSynthesis.cancel(); setSpeechPreviewing(false); return; }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(episode.script.text);
-    utterance.lang = "en-US";
-    const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith("en"));
-    if (voice) utterance.voice = voice;
-    utterance.onend = () => setSpeechPreviewing(false);
-    utterance.onerror = () => { setSpeechPreviewing(false); setError("Browser speech preview failed. This voice is not included in video export."); };
-    setSpeechPreviewing(true);
-    window.speechSynthesis.speak(utterance);
+      setMessage(`Local Kokoro WAV created with ${result.voice}; timestamped captions and audio are on the timeline.`);
+      setVoiceProgress({ phase: "complete", percent: 100, detail: `WAV ready · ${(result.blob.size / 1024 / 1024).toFixed(1)} MB` });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Local Kokoro narration failed; no new audio was stored.");
+    } finally { setVoiceBusy(false); }
   };
 
   const downloadSubtitle = (format: "srt" | "vtt") => {
@@ -500,26 +399,14 @@ export default function EpisodeProductionStudio({ episode, onSave }: Props) {
           </div>
           {renderData && <div className="flex flex-wrap justify-center gap-1.5">{episode.scenes.map((scene, index) => <button type="button" key={scene.id} onClick={() => moveToScene(index)} className={`h-8 min-w-8 rounded-lg px-2 text-[10px] font-bold ${selectedScene === index ? "bg-amber-300 text-slate-950" : "bg-white/10 text-slate-200"}`}>{scene.order}</button>)}</div>}
           <section className="rounded-2xl border border-emerald-300/20 bg-emerald-400/[0.045] p-3">
-            <h3 className="text-xs font-black text-emerald-100">روایت عصبی Microsoft Azure · Andrew</h3>
-            <p className="mt-1 text-[10px] leading-5 text-slate-300">نیازمند Speech resource، تنظیم امن کلید/منطقه و فعال‌سازی صریح روی سرور؛ ممکن است هزینه مصرف داشته باشد. هیچ کلیدی در مرورگر ذخیره نمی‌شود. قبل از opt-in سرور، تولید فایل خاموش است.</p>
-            <label className="mt-2 block text-[10px] font-bold text-slate-300">صدای روایت
-              <select value={production.narrationVoice ?? DEFAULT_NARRATION_VOICE} onChange={(event) => setProduction((current) => ({ ...current, narrationVoice: event.currentTarget.value }))} className="mt-1 w-full rounded-lg border border-white/10 bg-[#0c1220] px-2 py-2 text-xs text-white">
-                <option value={DEFAULT_NARRATION_VOICE} disabled={!availableVoices.includes(DEFAULT_NARRATION_VOICE)}>en-US-AndrewNeural{availableVoices.includes(DEFAULT_NARRATION_VOICE) ? " · تأییدشده" : " · در انتظار تأیید سرویس"}</option>
-                <option value={ANDREW_MULTILINGUAL_VOICE} disabled={!availableVoices.includes(ANDREW_MULTILINGUAL_VOICE)}>en-US-AndrewMultilingualNeural{availableVoices.includes(ANDREW_MULTILINGUAL_VOICE) ? " · تأییدشده" : " · در انتظار تأیید سرویس"}</option>
-              </select>
-            </label>
-            <p className={`mt-2 text-[10px] leading-5 ${speechStatus?.configured ? availableVoices.length ? "text-emerald-200" : "text-amber-200" : "text-amber-100"}`}>
-              {!speechStatus ? "در حال بررسی تنظیمات سرور…" : !speechStatus.configured ? `سرویس تنظیم نشده؛ متغیرهای لازم: ${speechStatus.missing.join(", ")}.` : availableVoices.length ? `صدای موجود در منطقه Azure تأیید شد: ${availableVoices.join("، ")}.` : "منطقه/اعتبارنامه Azure هنوز هیچ‌یک از دو صدای Andrew را تأیید نکرده است."}
-            </p>
+            <h3 className="text-xs font-black text-emerald-100">روایت Kokoro محلی · صدای آمریکایی am_michael</h3>
+            <p className="mt-1 text-[10px] leading-5 text-slate-300">تولید WAV و زمان‌بندی واژه‌ها روی همین دستگاه با WebGPU و جایگزین WASM؛ سرویس گفتار پولی یا کلید API ندارد. بارگیری نخستین مدل از Hugging Face و فایل‌های موتور از jsDelivr نیازمند اینترنت است و مرورگر آن‌ها را برای دفعات بعد cache می‌کند.</p>
+            <p className="mt-1 text-[10px] leading-5 text-slate-400">مدل Kokoro-82M، وزن کوانتیزه حدود 86 MB در WebGPU یا 92 MB در WASM، به‌علاوه tokenizer/صدا؛ صدای am_michael حدود 0.5 MB. WebGPU در Chrome/Edge جدیدتر و مرورگرهای سازگار؛ WASM در مرورگرهای دارای module worker و WebAssembly. کارایی و حافظه به دستگاه بستگی دارد.</p>
             {production.narrationAssetId && !generatedNarrationIsCurrent && <p className="mt-2 rounded-lg bg-amber-400/10 p-2 text-[10px] leading-5 text-amber-100">متن روایت از زمان تولید فایل تغییر کرده است؛ برای همگام‌سازی دوباره تولید کنید. MP4 تا آن زمان از این فایل قدیمی استفاده نمی‌کند.</p>}
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" disabled={busy || !availableVoices.includes(production.narrationVoice ?? DEFAULT_NARRATION_VOICE)} onClick={() => void previewAndrewVoice()} className="rounded-lg border border-emerald-200/20 px-2 py-2 text-[10px] font-bold text-emerald-100 disabled:opacity-40">{voiceBusy ? "در حال ارتباط…" : "تولید پیش‌نمایش صدا"}</button>
-              <button type="button" disabled={busy || !availableVoices.includes(production.narrationVoice ?? DEFAULT_NARRATION_VOICE)} onClick={() => void generateAndrewNarration()} className="rounded-lg bg-emerald-300 px-2 py-2 text-[10px] font-black text-slate-950 disabled:opacity-40">تولید فایل روایت WAV</button>
-            </div>
-            {voicePreviewUrl && <audio className="mt-2 h-9 w-full" controls src={voicePreviewUrl} />}
-            {production.narrationAssetId && generatedNarrationIsCurrent && audioUrls[production.narrationAssetId] && <div className="mt-2 rounded-lg bg-white/[0.04] p-2"><audio className="h-9 w-full" controls src={audioUrls[production.narrationAssetId]} /><a href={audioUrls[production.narrationAssetId]} download={`${episode.id}-andrew-neural.wav`} className="mt-1 inline-block text-[10px] text-emerald-100">دانلود WAV واقعی · {production.narrationVoice}</a></div>}
-            <button type="button" onClick={previewSpeech} className="mt-2 w-full rounded-lg border border-sky-300/20 px-2 py-2 text-[10px] font-bold text-sky-100">{speechPreviewing ? "توقف پیش‌نمایش گفتار مرورگر (غیرقابل دانلود)" : "پیش‌نمایش کمکی مرورگر فقط (غیرقابل دانلود)"}</button>
-            <p className="mt-1 text-[9px] leading-4 text-slate-500">SpeechSynthesis مرورگر، صدای Andrew را تضمین نمی‌کند و هرگز به MP4 یا WAV اضافه نمی‌شود. فقط فایل WAV تولیدشده یا صدای کاربر وارد میکس می‌شود.</p>
+            <button type="button" disabled={busy || !episode.script.text.trim()} onClick={() => void generateKokoroTrack()} className="mt-2 w-full rounded-lg bg-emerald-300 px-2 py-2 text-[10px] font-black text-slate-950 disabled:opacity-40">{voiceBusy ? "در حال تولید روی این دستگاه…" : "تولید روایت محلی و WAV واقعی"}</button>
+            {voiceBusy && <div className="mt-2" aria-live="polite"><div className="flex justify-between text-[10px] text-emerald-100"><span>{voiceProgress?.detail ?? "Starting local model…"}</span><span>{voiceProgress?.percent == null ? "…" : `${voiceProgress.percent}%`}</span></div><progress className="mt-1 h-2 w-full accent-emerald-300" max={100} value={voiceProgress?.percent ?? 0} /></div>}
+            {production.narrationAssetId && generatedNarrationIsCurrent && audioUrls[production.narrationAssetId] && <div className="mt-2 rounded-lg bg-white/[0.04] p-2"><audio className="h-9 w-full" controls src={audioUrls[production.narrationAssetId]} /><a href={audioUrls[production.narrationAssetId]} download={`${episode.id}-kokoro-am-michael.wav`} className="mt-1 inline-block text-[10px] text-emerald-100">دانلود WAV · Kokoro {production.narrationVoice}</a></div>}
+            <p className="mt-2 text-[9px] leading-4 text-slate-500">HeadTTS و Transformers.js: MIT / Apache-2.0؛ Kokoro weights و voice pack: Apache-2.0 (مدل‌کارت upstream). مجوز، هزینه زیرساخت و دسترسی CDN/Hugging Face تابع ارائه‌دهندگان است؛ این رابط تضمین سرعت یا دسترسی نمی‌دهد.</p>
           </section>
         </div>
 
@@ -543,7 +430,7 @@ export default function EpisodeProductionStudio({ episode, onSave }: Props) {
 
           <section className="rounded-2xl border border-white/8 bg-black/15 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div><h3 className="text-xs font-black text-amber-100">{generatedNarrationIsCurrent ? "زیرنویس انگلیسی · همگام با واژه‌های Azure" : "زیرنویس انگلیسی · زمان‌بندی تخمینی"}</h3><p className="mt-1 text-[10px] leading-4 text-slate-400">{generatedNarrationIsCurrent ? "زمان‌بندی از رویدادهای واژه‌ای همان فایل WAV ساخته شده؛ متن و شروع/پایان هر عبارت را ویرایش کنید." : "بر اساس متن هر صحنه و مدت آن برآورد شده؛ متن و شروع/پایان هر خط را ویرایش کنید."}{subtitleDirty ? " تغییرات ذخیره‌نشده است." : ""}</p></div>
+              <div><h3 className="text-xs font-black text-amber-100">{generatedNarrationIsCurrent ? "زیرنویس انگلیسی · زمان‌بندی واژه‌های Kokoro" : "زیرنویس انگلیسی · زمان‌بندی تخمینی"}</h3><p className="mt-1 text-[10px] leading-4 text-slate-400">{generatedNarrationIsCurrent ? "زمان‌بندی از metadata واژه‌ای مدل timestamped و همان فایل WAV ساخته شده؛ متن و شروع/پایان هر عبارت را ویرایش کنید." : "بر اساس متن هر صحنه و مدت آن برآورد شده؛ متن و شروع/پایان هر خط را ویرایش کنید."}{subtitleDirty ? " تغییرات ذخیره‌نشده است." : ""}</p></div>
               <div className="flex gap-1.5"><button type="button" onClick={() => downloadSubtitle("srt")} className="rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold text-slate-100">دانلود SRT</button><button type="button" onClick={() => downloadSubtitle("vtt")} className="rounded-lg bg-white/10 px-2.5 py-1.5 text-[10px] font-bold text-slate-100">دانلود VTT</button></div>
             </div>
             <div className="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1">

@@ -2,7 +2,6 @@ import { createServer } from "node:http";
 import { EpisodeFileStore, EpisodeStoreError } from "./episode-store.mjs";
 import { getOpenAIStoryProviderStatus } from "./providers/openai.mjs";
 import { generateDocumentaryStory } from "./story-generation.mjs";
-import { getAzureSpeechStatus, listAvailableAndrewVoices, synthesizeAzureSpeech } from "./providers/azure-speech.mjs";
 
 const MAX_BODY_BYTES = 1_000_000;
 
@@ -35,7 +34,7 @@ async function readJson(request) {
   }
 }
 
-export function createEpisodeApiServer({ dataDirectory, storyEnv = process.env, storyFetch = fetch, speechEnv = process.env, speechSdk, speechSynthesize = synthesizeAzureSpeech, speechVoices = listAvailableAndrewVoices } = {}) {
+export function createEpisodeApiServer({ dataDirectory, storyEnv = process.env, storyFetch = fetch } = {}) {
   const store = new EpisodeFileStore(dataDirectory);
   return createServer(async (request, response) => {
     try {
@@ -47,26 +46,6 @@ export function createEpisodeApiServer({ dataDirectory, storyEnv = process.env, 
       }
       if (pathname === "/api/ai/status" && request.method === "GET") {
         sendJson(response, 200, getOpenAIStoryProviderStatus(storyEnv));
-        return;
-      }
-      if (pathname === "/api/speech/status" && request.method === "GET") {
-        sendJson(response, 200, getAzureSpeechStatus(speechEnv));
-        return;
-      }
-      if (pathname === "/api/speech/voices" && request.method === "GET") {
-        if (!getAzureSpeechStatus(speechEnv).configured) {
-          sendJson(response, 503, { ...getAzureSpeechStatus(speechEnv), code: "AZURE_SPEECH_NOT_CONFIGURED" });
-          return;
-        }
-        try {
-          const options = { env: speechEnv, ...(speechSdk ? { sdk: speechSdk } : {}) };
-          sendJson(response, 200, await speechVoices(options));
-        } catch (error) {
-          sendJson(response, Number.isInteger(error?.statusCode) ? error.statusCode : 502, {
-            code: error?.code ?? "AZURE_VOICE_CHECK_FAILED",
-            error: error?.message ?? "Could not verify Azure Speech voice availability.",
-          });
-        }
         return;
       }
       if (pathname === "/api/episodes" && request.method === "GET") {
@@ -86,51 +65,12 @@ export function createEpisodeApiServer({ dataDirectory, storyEnv = process.env, 
         return;
       }
 
-      const route = /^\/api\/episodes\/([0-9a-f-]{36})(?:\/(export|generate-story|narration|narration-preview))?$/i.exec(pathname);
+      const route = /^\/api\/episodes\/([0-9a-f-]{36})(?:\/(export|generate-story))?$/i.exec(pathname);
       if (!route) {
         sendJson(response, 404, { error: "Not found." });
         return;
       }
       const [, id, action] = route;
-      if (action === "narration" || action === "narration-preview") {
-        if (request.method !== "POST") {
-          sendJson(response, 405, { error: "Method not allowed." }, { allow: "POST" });
-          return;
-        }
-        const status = getAzureSpeechStatus(speechEnv);
-        if (!status.configured) {
-          sendJson(response, 503, { code: "AZURE_SPEECH_NOT_CONFIGURED", error: "Real Microsoft Azure neural narration is unavailable until AZURE_SPEECH_KEY and AZURE_SPEECH_REGION are configured. No browser speech fallback is used.", details: { missing: status.missing } });
-          return;
-        }
-        const episode = await store.readEpisode(id);
-        const body = await readJson(request);
-        const preview = action === "narration-preview";
-        const text = preview ? (typeof body?.text === "string" ? body.text.trim() : "") : episode.script.text;
-        if (preview && (!text || text.length > 300)) {
-          sendJson(response, 400, { code: "VOICE_PREVIEW_TEXT_INVALID", error: "Voice preview text must contain 1–300 characters." });
-          return;
-        }
-        const speechScenes = preview ? [{ order: 1, narrationText: text }] : episode.scenes;
-        try {
-          const options = { text, voiceName: typeof body?.voiceName === "string" ? body.voiceName : "en-US-AndrewNeural", scenes: speechScenes, env: speechEnv, ...(speechSdk ? { sdk: speechSdk } : {}) };
-          const result = await speechSynthesize(options);
-          sendJson(response, 200, {
-            audioBase64: result.audio.toString("base64"),
-            audioMime: "audio/wav",
-            audioDuration: result.audioDuration,
-            voiceName: result.voiceName,
-            cues: result.cues,
-            ...(preview ? {} : { sourceText: episode.script.text }),
-          });
-        } catch (error) {
-          sendJson(response, Number.isInteger(error?.statusCode) ? error.statusCode : 502, {
-            code: error?.code ?? "AZURE_SPEECH_FAILED",
-            error: error?.message ?? "Azure neural narration failed; no audio was stored.",
-            ...(error?.details ? { details: error.details } : {}),
-          });
-        }
-        return;
-      }
       if (action === "generate-story") {
         if (request.method !== "POST") {
           sendJson(response, 405, { error: "Method not allowed." }, { allow: "POST" });

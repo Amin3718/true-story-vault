@@ -44,7 +44,7 @@ export interface EpisodeProduction {
   narrationAssetId: string | null;
   musicAssetId: string | null;
   soundEffects: EpisodeSoundEffectCue[];
-  /** The requested Azure voice, defaulting to verified en-US-AndrewNeural. */
+  /** Local Kokoro voice id (default am_michael). */
   narrationVoice?: string;
   /** Generated voice track is stale if this snapshot differs from script.text. */
   narrationScript?: string | null;
